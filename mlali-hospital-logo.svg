@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+    <clipPath id="c"><circle cx="60" cy="60" r="51"/></clipPath>
+  </defs>
+  <rect width="640" height="200" fill="#ffffff"/>
+  <g transform="translate(30,20) scale(1.333)">
+    <circle cx="60" cy="60" r="57.5" fill="none" stroke="url(#g)" stroke-width="3"/>
+    <circle cx="60" cy="60" r="51" fill="url(#g)"/>
+    <g clip-path="url(#c)">
+      <path d="M0 98 L22 74 L34 84 L58 54 L80 78 L94 66 L120 90 V120 H0Z" fill="#fff" opacity=".16"/>
+      <path d="M0 108 L26 92 L46 102 L72 84 L96 100 L120 92 V120 H0Z" fill="#fff" opacity=".22"/>
+    </g>
+    <path d="M51 24h18a4 4 0 0 1 4 4v17h17a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H73v17a4 4 0 0 1-4 4H51a4 4 0 0 1-4-4V71H30a4 4 0 0 1-4-4V49a4 4 0 0 1 4-4h17V28a4 4 0 0 1 4-4z" fill="#fff"/>
+    <polyline points="31,58 45,58 50,49 56,69 62,42 67,64 71,58 89,58" fill="none" stroke="#0f766e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif">
+    <text x="220" y="100" font-size="62" font-weight="800" letter-spacing="10" fill="#0f766e">MLALI</text>
+    <text x="222" y="132" font-size="21" font-weight="600" letter-spacing="13" fill="#64748b">HOSPITAL</text>
+    <text x="222" y="166" font-size="14" letter-spacing="3" fill="#94a3b8">CARE · COMPASSION · TRUST</text>
+  </g>
+</svg>
