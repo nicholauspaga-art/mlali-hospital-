@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mlali Hospital – Computerized Medical Records Management System (Prototype)</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('mlah_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<style>
+:root{--p:#0f766e;--p2:#14b8a6;--pl:#e6f6f4;--bg:#f3f6f8;--card:#fff;--tx:#1e293b;--mut:#64748b;--bd:#e2e8f0;--red:#dc2626;--amb:#b45309;--grn:#15803d;--blu:#1d4ed8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45}
+a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{margin:0 0 .5em;line-height:1.2}h2{font-size:20px}h3{font-size:16px}
+.mut{color:var(--mut)}.sm{font-size:12px}.nowrap{white-space:nowrap}.req{color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--p);background:var(--p);color:#fff;padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn.ghost{background:#fff;color:var(--p)}.btn.danger{background:#fff;color:var(--red);border-color:#fecaca}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}.btn.lg{padding:12px 20px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;width:100%;color:var(--tx)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--p2);border-color:var(--p2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.ch h3{margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{width:260px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);background:#f8fafc}
+tbody tr:hover{background:#f8fafc}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.g{background:#dcfce7;color:var(--grn)}.badge.a{background:#fef3c7;color:var(--amb)}.badge.r{background:#fee2e2;color:var(--red)}.badge.b{background:#dbeafe;color:var(--blu)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:700;color:var(--p)}.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid2>.card{margin:0}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.alert.r{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}.alert.i{background:var(--pl);border:1px solid #99f6e4;color:#115e59}.alert.a{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:block;font-weight:600;font-size:13px}
+.form label>input,.form label>select,.form label>textarea,.form label>.amts{display:block;margin-top:5px}.form label>.amts{display:flex;margin-bottom:6px}
+.pub-h nav a.btn,.pub-h nav a.btn:hover{background:var(--p);color:#fff}
+.form label.full{grid-column:1/-1}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.ferr{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:640px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#toast{position:fixed;bottom:20px;right:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.t{background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2)}.t.err{background:var(--red)}
+/* public site */
+.pub-h{background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.pub-h .in{max-width:1150px;margin:auto;display:flex;align-items:center;gap:18px;padding:12px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--p);font-size:18px}
+.logo .m{width:36px;height:36px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center;font-size:22px}
+.pub-h nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.pub-h nav a{padding:8px 12px;border-radius:8px;color:var(--tx);font-weight:500}.pub-h nav a.on,.pub-h nav a:hover{background:var(--pl);color:var(--p);text-decoration:none}
+.wrap{max-width:1150px;margin:auto;padding:24px 20px}
+.hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-radius:16px;padding:48px 40px;margin-bottom:24px}
+.hero h1{font-size:34px;max-width:640px}.hero p{font-size:16px;max-width:600px;opacity:.9}
+.hero .btn{background:#fff;color:var(--p);border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.svc .card{margin:0}.svc .ic{font-size:24px}
+.news-item{border-left:4px solid var(--p2);padding:4px 0 4px 14px;margin-bottom:16px}
+.news-item.ev{border-color:#f59e0b}
+.pub-f{background:#0f172a;color:#cbd5e1;margin-top:30px}.pub-f .in{max-width:1150px;margin:auto;padding:24px 20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}
+.auth{max-width:440px;margin:30px auto}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.demo button{text-align:left;border:1px solid var(--bd);background:#f8fafc;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit;font-size:12px}
+.demo button:hover{border-color:var(--p2)}
+.intro{padding:10px 0 6px}.intro h1{font-size:30px;color:var(--p);margin-bottom:4px}
+h2.sec{margin:22px 0 12px;padding-left:10px;border-left:4px solid var(--p2)}
+.reg{border:2px solid var(--p2);background:linear-gradient(#fff,#f6fdfc)}
+.dodge-zone{position:relative;display:flex;flex-direction:column;align-items:center;padding:34px 0 10px;margin-top:8px}
+.dodge{transition:transform .22s ease;min-width:170px;justify-content:center;position:relative;z-index:2}
+.dhint{min-height:18px;margin-top:14px;text-align:center}.dhint.err{color:var(--red)}.dhint.ok{color:var(--grn);font-weight:600}
+.touched input:invalid,.touched select:invalid,.touched textarea:invalid{border-color:var(--red);background:#fef2f2}
+/* photo service cards & banner */
+.svc .card.pic{padding:0;overflow:hidden;display:flex;flex-direction:column;position:relative;transform-style:preserve-3d;will-change:transform;
+  transition:transform .18s ease-out,box-shadow .25s;--ix:0px;--iy:0px;--gx:50%;--gy:50%}
+.svc .card.pic.hov{box-shadow:0 18px 36px rgba(15,23,42,.22)}
+.pic .imgw{height:150px;overflow:hidden;background:var(--pl)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transform:translate(var(--ix),var(--iy)) scale(1.06);transition:transform .25s ease-out,filter .3s}
+.pic.hov img{transform:translate(var(--ix),var(--iy)) scale(1.18);filter:saturate(1.15)}
+.pic::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.35),transparent 55%)}
+.pic.hov::after{opacity:1}
+.pic .b{transition:transform .2s}.pic.hov .b{transform:translateZ(24px)}
+/* entrance ("appearing") styles */
+.rv{display:flex}.rv>.card{flex:1}
+.reveal{opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.2,1),filter .8s;transition-delay:var(--d,0s)}
+.reveal.fade-up{transform:translateY(50px)}
+.reveal.zoom-in{transform:scale(.7)}
+.reveal.slide-left{transform:translateX(-80px)}
+.reveal.slide-right{transform:translateX(80px)}
+.reveal.flip{transform:perspective(900px) rotateY(75deg)}
+.reveal.rotate-in{transform:rotate(-10deg) scale(.85)}
+.reveal.blur-in{filter:blur(12px);transform:scale(1.08)}
+.reveal.drop{transform:translateY(-60px) rotateX(30deg)}
+.reveal.in{opacity:1;transform:none;filter:none}
+/* banner: mouse parallax + intro animation */
+.wrap{overflow-x:clip}
+.banner{--bx:0px;--by:0px;--tx:0px;--ty:0px;background-size:auto,auto 165%,auto!important;
+  background-position:0 0,calc(100% + 20px + var(--bx)) calc(18% + var(--by)),0 0!important;transition:background-position .3s ease-out}
+.banner>div{transform:translate(var(--tx),var(--ty));transition:transform .3s ease-out;animation:bin 1s cubic-bezier(.2,.75,.2,1) backwards}
+@keyframes bin{from{opacity:0;transform:translateX(-50px)}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;filter:none!important}.pic img,.banner,.banner>div{transition:none;animation:none}}
+.pic .b{padding:12px 14px 14px}.pic h3{margin-bottom:4px}
+.banner{border-radius:16px;overflow:hidden;min-height:240px;margin-bottom:10px;display:flex;align-items:center;color:#fff;
+  background:linear-gradient(90deg,#0f766e 0%,#0f766e calc(100% - 330px),rgba(15,118,110,0) calc(100% - 170px)),url(images/hero.jpg) no-repeat,linear-gradient(135deg,#0f766e,#115e59)}
+.banner>div{padding:34px 36px;max-width:560px}.banner h1{font-size:32px;margin-bottom:6px}.banner p{font-size:16px;opacity:.95;margin:0 0 16px}
+.banner a.btn.lg{background:#fff;color:#0f766e;border-color:#fff}
+/* day / night switch */
+.theme-area{display:flex;align-items:center;gap:6px;margin-left:6px}
+.tt{position:relative;width:66px;height:32px;border-radius:99px;border:1px solid #bae6fd;background:linear-gradient(#e0f2fe,#bae6fd);cursor:pointer;padding:0;flex-shrink:0;transition:background .3s}
+.tt .ti{position:absolute;top:7px;opacity:.55}.tt .sun{left:9px;color:#f59e0b}.tt .moon{right:9px;color:#64748b}
+.tt .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;transition:left .3s,background .3s}
+.tt .knob span{display:grid;place-items:center}.tt .k-sun{color:#f59e0b}.tt .k-moon{display:none!important;color:#fde68a}
+[data-theme=dark] .tt{background:linear-gradient(#1e1b4b,#312e81);border-color:#4338ca}
+[data-theme=dark] .tt .knob{left:37px;background:#0f172a}
+[data-theme=dark] .tt .k-sun{display:none!important}[data-theme=dark] .tt .k-moon{display:grid!important}
+[data-theme=dark] .tt .moon{color:#a5b4fc}
+/* night theme */
+html[data-theme=dark]{--bg:#0b1220;--card:#111a2b;--tx:#e2e8f0;--mut:#94a3b8;--bd:#24324a;--pl:#0f2e2c;--p:#0d9488;color-scheme:dark}
+[data-theme=dark] a,[data-theme=dark] .btn.ghost,[data-theme=dark] .kpi .v,[data-theme=dark] .pub-h .logo,[data-theme=dark] .tabs a.on,[data-theme=dark] .intro h1{color:#5eead4}
+[data-theme=dark] .tabs a{color:var(--mut)}[data-theme=dark] .tabs a.on{color:#5eead4;border-color:#5eead4}
+[data-theme=dark] .btn{color:#fff}[data-theme=dark] .btn.ghost{border-color:#2dd4bf}
+[data-theme=dark] .pub-h,[data-theme=dark] .top,[data-theme=dark] .kpi,[data-theme=dark] .modal-box,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea,[data-theme=dark] .btn.ghost,[data-theme=dark] .btn.danger,[data-theme=dark] .reg{background:var(--card)}
+[data-theme=dark] .btn.danger{color:#fca5a5;border-color:#7f1d1d}
+[data-theme=dark] th,[data-theme=dark] .demo button{background:#0f172a;color:var(--mut)}[data-theme=dark] .demo button{color:var(--tx)}
+[data-theme=dark] tbody tr:hover{background:#162238}
+[data-theme=dark] .pub-h nav a{color:var(--tx)}[data-theme=dark] .pub-h nav a.on,[data-theme=dark] .pub-h nav a:hover{background:var(--pl);color:#5eead4}
+[data-theme=dark] .alert.r,[data-theme=dark] .ferr{background:#3b1212;border-color:#7f1d1d;color:#fecaca}
+[data-theme=dark] .alert.i{background:#0f2e2c;border-color:#115e59;color:#99f6e4}
+[data-theme=dark] .alert.a,[data-theme=dark] .proto{background:#3a2a0a;border-color:#78350f;color:#fde68a}
+[data-theme=dark] .badge.g{background:#14532d;color:#86efac}[data-theme=dark] .badge.a{background:#422006;color:#fcd34d}
+[data-theme=dark] .badge.r{background:#450a0a;color:#fca5a5}[data-theme=dark] .badge.b{background:#172554;color:#93c5fd}
+[data-theme=dark] .bed{background:var(--card)}[data-theme=dark] .bed.available{background:#052e16;color:#86efac}[data-theme=dark] .bed.occupied{background:#450a0a;color:#fca5a5}
+[data-theme=dark] .bed.reserved{background:#422006;color:#fcd34d}[data-theme=dark] .bed.cleaning{background:#1e293b;color:var(--mut)}
+[data-theme=dark] .bar{background:#24324a}[data-theme=dark] .t{background:#334155}
+[data-theme=dark] .touched input:invalid,[data-theme=dark] .touched select:invalid,[data-theme=dark] .touched textarea:invalid{background:#3b1212}
+[data-theme=dark] .svc .card.pic:hover{box-shadow:0 10px 24px rgba(0,0,0,.5)}[data-theme=dark] .pic img{filter:brightness(.88)}
+[data-theme=dark] .dhint.err{color:#fca5a5}[data-theme=dark] .dhint.ok{color:#86efac}
+/* admin area */
+.admin-zone{border-radius:18px;padding:40px 20px;min-height:calc(100vh - 180px);background:radial-gradient(circle at 30% 0%,#134e4a 0%,#0f172a 55%,#020617 100%)}
+.admin-card{background:#0f172a;color:#e2e8f0;border:1px solid #1e3a3a;box-shadow:0 20px 50px rgba(0,0,0,.5);margin-top:0}
+.admin-card .brand .bn{color:#5eead4}.admin-card .brand .bh{color:#94a3b8}
+.admin-card input{background:#111c2e;color:#e2e8f0;border-color:#24324a}
+.admin-card a{color:#5eead4}.admin-card .dhint.err{color:#fca5a5}.admin-card .dhint.ok{color:#86efac}
+.admin-badge{text-align:center;margin:0 auto 8px;width:max-content;padding:5px 14px;border-radius:99px;background:#7f1d1d;color:#fecaca;font-weight:700;font-size:12px;letter-spacing:.12em}
+.admin-demo{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;background:#111c2e;border:1px dashed #24324a;border-radius:8px;padding:8px;margin-top:4px;color:#94a3b8}
+.admin-demo .btn.ghost{background:transparent;color:#5eead4;border-color:#2dd4bf}
+.admin-card .ferr{background:#3b1212;border-color:#7f1d1d;color:#fecaca}
+/* logo */
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 14px}
+.brand .emblem{filter:drop-shadow(0 6px 14px rgba(15,118,110,.3))}
+.brand .bt{text-align:center;line-height:1}
+.brand .bn{font-size:30px;font-weight:800;letter-spacing:.16em;color:#0f766e;margin-left:.16em}
+.brand .bh{font-size:13px;font-weight:600;letter-spacing:.52em;color:var(--mut);margin:5px 0 0 .52em}
+.brand .tag{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:10px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.brand .tag::before,.brand .tag::after{content:"";width:26px;height:1px;background:var(--bd)}
+.logo .bs{display:flex;flex-direction:column;line-height:1}.logo .bs b{letter-spacing:.14em;font-size:17px}.logo .bs small{letter-spacing:.42em;font-size:9.5px;font-weight:600;opacity:.75;margin-top:3px}
+.side .logo .bs b{color:#fff}.side .logo .bs small{color:#94a3b8}
+[data-theme=dark] .brand .bn{color:#5eead4}
+.amts{display:flex;gap:8px;flex-wrap:wrap}.amts button{flex:1}
+/* app shell */
+.shell{display:flex;min-height:100vh}
+.side{width:240px;background:#0f172a;color:#cbd5e1;flex-shrink:0;display:flex;flex-direction:column}
+.side .logo{color:#fff;padding:16px;font-size:15px}.side .logo .m{background:var(--p2)}
+.side nav{padding:6px 10px;overflow:auto;flex:1}
+.side nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:#cbd5e1;margin-bottom:2px}
+.side nav a:hover{background:#1e293b;text-decoration:none}.side nav a.on{background:var(--p);color:#fff}
+.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:12px 10px 4px}
+.main{flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.top h2{margin:0;font-size:18px}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pl);color:var(--p);display:grid;place-items:center;font-weight:700}
+.content{padding:24px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:16px;flex-wrap:wrap}
+.tabs a{padding:9px 14px;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;cursor:pointer}
+.tabs a.on{color:var(--p);border-color:var(--p)}.tabs a:hover{text-decoration:none;color:var(--p)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.dl div span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.dl div b{font-weight:600}
+.phead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.phead .av{width:56px;height:56px;font-size:20px}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.bed{border:2px solid;border-radius:10px;padding:10px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;background:#fff}
+.bed span{font-size:12px;font-weight:600}.bed small{font-size:11px;color:var(--tx)}
+.bed.available{border-color:#86efac;background:#f0fdf4;color:var(--grn)}
+.bed.occupied{border-color:#fca5a5;background:#fef2f2;color:var(--red)}
+.bed.reserved{border-color:#fcd34d;background:#fffbeb;color:var(--amb)}
+.bed.cleaning{border-color:#cbd5e1;background:#f8fafc;color:var(--mut)}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p2)}
+.stat{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;margin-bottom:8px}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.yes{color:var(--grn);font-weight:700}.no{color:#cbd5e1}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.methods label{border:1px solid var(--bd);border-radius:8px;padding:10px;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.methods input{width:auto}
+.spin{width:36px;height:36px;border:4px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite;margin:20px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.proto{background:#fffbeb;color:#92400e;font-size:12px;text-align:center;padding:4px}
+@media(max-width:860px){
+ .shell{flex-direction:column}.side{width:100%}.side nav{display:flex;overflow-x:auto;padding-bottom:10px}.side nav a{white-space:nowrap}.side .grp{display:none}
+ .grid2,.form{grid-template-columns:1fr}.hero{padding:30px 22px}.hero h1{font-size:26px}.content{padding:14px}.search{width:100%}.stat{grid-template-columns:120px 1fr 30px}
+}
+</style>
+</head>
+<body>
+<div class="proto">PROTOTYPE — Analysis &amp; Design of a Computerized Medical Records Management System. Demo data only; stored in this browser.</div>
+<div id="app"></div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modal-content"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
+const KEY = 'mlah_mrms_v1', SK = 'mlah_session', TIMEOUT_MIN = 15;
+const HOSPITAL = 'Mlali Hospital';
+/* ---------- Mlali Hospital logo (SVG) ---------- */
+let LOGO_N = 0;
+function logoSVG(size, mono){
+  const n = ++LOGO_N, g = 'lg'+n, c = 'lc'+n;
+  return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${HOSPITAL} logo">
+  <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mono?'#0f766e':'#2dd4bf'}"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+  <clipPath id="${c}"><circle cx="60" cy="60" r="51"/></clipPath></defs>
+  <circle cx="60" cy="60" r="57.5" fill="none" stroke="url(#${g})" stroke-width="3"/>
+  <circle cx="60" cy="60" r="51" fill="url(#${g})"/>
+  <g clip-path="url(#${c})">
+    <path d="M0 98 L22 74 L34 84 L58 54 L80 78 L94 66 L120 90 V120 H0Z" fill="#fff" opacity=".16"/>
+    <path d="M0 108 L26 92 L46 102 L72 84 L96 100 L120 92 V120 H0Z" fill="#fff" opacity=".22"/>
+  </g>
+  <path d="M51 24h18a4 4 0 0 1 4 4v17h17a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H73v17a4 4 0 0 1-4 4H51a4 4 0 0 1-4-4V71H30a4 4 0 0 1-4-4V49a4 4 0 0 1 4-4h17V28a4 4 0 0 1 4-4z" fill="#fff"/>
+  <polyline points="31,58 45,58 50,49 56,69 62,42 67,64 71,58 89,58" fill="none" stroke="#0f766e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function brandBlock(){
+  return `<div class="brand">${logoSVG(92)}<div class="bt"><div class="bn">MLALI</div><div class="bh">HOSPITAL</div><div class="tag"><span>Care</span>·<span>Compassion</span>·<span>Trust</span></div></div></div>`;
+}
+function brandSmall(size){ return `${logoSVG(size||36)}<span class="bs"><b>MLALI</b><small>HOSPITAL</small></span>`; }
+const ROLES = {admin:'Administrator', doctor:'Doctor', receptionist:'Receptionist', lab:'Lab Technician', patient:'Patient'};
+const DEPTS = ['General OPD','Paediatrics','Maternity & RCH','Dental','Eye Clinic','Surgery'];
+const TESTS = ['Full Blood Count','Malaria (mRDT)','Blood Glucose','Urinalysis','HIV Test','Liver Function','Renal Function','Stool Analysis','X-Ray','Ultrasound'];
+
+/* Access-control matrix: module -> roles allowed (single source of truth) */
+const PERMS = {
+  dashboard:['admin','doctor','receptionist','lab'],
+  patients:['admin','doctor','receptionist'],
+  registerPatient:['admin','receptionist'],
+  appointments:['admin','doctor','receptionist'],
+  history:['admin','doctor'],
+  diagnoses:['admin','doctor'],
+  treatments:['admin','doctor'],
+  results:['admin','doctor','lab'],
+  reports:['admin','doctor'],
+  beds:['admin','doctor','receptionist'],
+  payments:['admin','receptionist'],
+  news:['admin'],
+  inbox:['admin','receptionist'],
+  users:['admin'],
+  audit:['admin'],
+  myhealth:['patient'], myappts:['patient'], myresults:['patient'], mybills:['patient'], mybeds:['patient'],
+  about:['admin','doctor','receptionist','lab','patient']
+};
+const NAV = [
+  ['Overview'],
+  ['dashboard','Dashboard','▦'],
+  ['myhealth','My Health Record','❤'],
+  ['Patients & Clinical'],
+  ['patients','Patients','👤'],
+  ['appointments','Appointments','📅'],
+  ['history','Medical History','📖'],
+  ['diagnoses','Diagnoses','🩺'],
+  ['treatments','Treatment Records','💊'],
+  ['results','Lab Results','🧪'],
+  ['reports','Medical Reports','📄'],
+  ['myappts','My Appointments','📅'],
+  ['myresults','My Results','🧪'],
+  ['Services'],
+  ['beds','Bed & Room Booking','🛏'],
+  ['payments','Billing & Payments','💳'],
+  ['mybills','My Bills & Payments','💳'],
+  ['mybeds','Book a Room','🛏'],
+  ['Administration'],
+  ['news','News & Events','📰'],
+  ['inbox','Messages & Donations','✉'],
+  ['users','Users & Access Control','🔐'],
+  ['audit','Audit Log','🧾'],
+  ['about','System Info','ℹ']
+];
+const TITLES = Object.fromEntries(NAV.filter(n=>n.length>1).map(n=>[n[0],n[1]]));
+TITLES.patient = 'Patient Record';
+
+/* Clinical record types (config-driven => maintainable) */
+const T = {
+  history:{coll:'history',prefix:'H',label:'Medical history entry',perm:'history',
+    form:[['date','Date','date',1],['category','Category','select',1,['Past illness','Surgery','Allergy','Chronic condition','Family history','Immunization','Social history']],['condition','Condition / event','text',1],['notes','Notes','textarea']],
+    cols:[['date','Date'],['category','Category'],['condition','Condition / event'],['notes','Notes']]},
+  diagnosis:{coll:'diagnoses',prefix:'D',label:'Diagnosis',perm:'diagnoses',
+    form:[['date','Date','date',1],['code','ICD-10 code','text'],['name','Diagnosis','text',1],['severity','Severity','select',1,['Mild','Moderate','Severe','Critical']],['status','Status','select',1,['Active','Resolved','Chronic']],['notes','Clinical notes','textarea']],
+    cols:[['date','Date'],['code','ICD-10'],['name','Diagnosis'],['severity','Severity','badge'],['status','Status','badge'],['notes','Notes']]},
+  treatment:{coll:'treatments',prefix:'T',label:'Treatment',perm:'treatments',
+    form:[['date','Date','date',1],['type','Type','select',1,['Medication','Procedure','Surgery','Therapy','Counselling']],['medication','Medication / procedure','text',1],['dosage','Dosage & frequency','text'],['duration','Duration','text'],['notes','Notes','textarea']],
+    cols:[['date','Date'],['type','Type'],['medication','Medication / procedure'],['dosage','Dosage'],['duration','Duration'],['notes','Notes']]},
+  result:{coll:'results',prefix:'R',label:'Lab result',perm:'results',
+    form:[['date','Date','date',1],['test','Test','select',1,TESTS],['value','Result','text'],['range','Reference range','text'],['flag','Flag','select',0,['Normal','High','Low','Positive','Negative','Abnormal']],['status','Status','select',1,['Pending','Ready']],['notes','Comments','textarea']],
+    cols:[['date','Date'],['test','Test'],['value','Result'],['range','Ref. range'],['flag','Flag','badge'],['status','Status','badge']]},
+  appointment:{coll:'appointments',prefix:'A',label:'Appointment',perm:'appointments',
+    form:[['date','Date','date',1],['time','Time','time',1],['dept','Department','select',1,DEPTS],['doctor','Doctor','doctor',1],['reason','Reason for visit','textarea',1]],
+    defaults:{status:'Scheduled'},
+    validate:(d,id)=>{
+      if(!id && d.date < today()) return 'Appointment date cannot be in the past.';
+      const c = DB.appointments.find(a=>a.id!==id && a.doctor===d.doctor && a.date===d.date && a.time===d.time && a.status!=='Cancelled');
+      if(c) return `${d.doctor} already has an appointment at ${d.time} on ${d.date}. Please choose another time.`;
+    }}
+};
+const PAGE_TYPE = {history:'history', diagnoses:'diagnosis', treatments:'treatment', results:'result'};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+let PREFILL = null, DB = null, ME = null, lastActivity = Date.now(), TAB = 'overview', APPF = 'today', FAILS = 0, LOCK = 0;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '-' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2,5);
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*6e4); return z.toISOString().slice(0,10); };
+const today = () => iso(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return iso(d); };
+const daysBetween = (a,b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const money = n => 'TSh ' + Number(n||0).toLocaleString();
+const age = dob => { if(!dob) return ''; const d=new Date(dob), n=new Date(); let a=n.getFullYear()-d.getFullYear(); if(n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+const save = () => localStorage.setItem(KEY, JSON.stringify(DB));
+const formData = f => Object.fromEntries([...new FormData(f)].map(([k,v]) => [k, typeof v==='string' ? v.trim() : v]));
+const pat = id => DB.patients.find(p => p.id === id);
+const pname = id => { const p = pat(id); return p ? p.first + ' ' + p.last : '—'; };
+const myP = () => pat(ME.patientId);
+const can = p => !!(ME && PERMS[p] && PERMS[p].includes(ME.role));
+const canWrite = type => can(T[type].perm) || (type==='appointment' && ME && ME.role==='patient');
+const doctors = () => DB.users.filter(u => u.role==='doctor' && u.active);
+const initials = n => n.split(' ').filter(w=>!/^dr\.?$/i.test(w)).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function log(action, who){ DB.audit.unshift({t:new Date().toISOString(), u: who || (ME ? ME.username : 'guest'), a: action}); DB.audit = DB.audit.slice(0,500); save(); }
+function toast(m, type){ const t=document.createElement('div'); t.className='t '+(type||''); t.textContent=m; $('#toast').appendChild(t); setTimeout(()=>t.remove(), 3000); }
+function openModal(html){ $('#modal-content').innerHTML = html; $('#modal').classList.remove('hidden'); const f=$('#modal-content input,#modal-content select'); if(f) f.focus(); }
+function closeModal(){ $('#modal').classList.add('hidden'); }
+function showErr(form, msg){ let e = form.querySelector('.ferr'); if(!e){ e=document.createElement('div'); e.className='ferr'; form.prepend(e);} e.textContent = msg; }
+function nav(h){ if(location.hash === h) render(); else location.hash = h; }
+function kpi(l,v){ return `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div></div>`; }
+function empty(m){ return `<div class="empty">${esc(m||'No records yet.')}</div>`; }
+function filterRows(inp, sel){ const q=inp.value.toLowerCase(); document.querySelectorAll(sel+' tbody tr').forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none'); }
+function badge(s){
+  if(!s) return '';
+  const k = String(s).toLowerCase();
+  const c = ['normal','negative','resolved','completed','paid','ready','available','mild','active user'].includes(k) ? 'g'
+          : ['moderate','pending','reserved','checked-in','chronic','cleaning'].includes(k) ? 'a'
+          : ['severe','critical','high','low','positive','abnormal','cancelled','unpaid','occupied','disabled'].includes(k) ? 'r' : 'b';
+  return `<span class="badge ${c}">${esc(s)}</span>`;
+}
+async function hash(s){
+  if(window.crypto && crypto.subtle){
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mlah::'+s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 5381; for(const c of s) h = ((h<<5)+h+c.charCodeAt(0))|0; return 'f'+(h>>>0).toString(16);
+}
+
+/* ============================================================
+   SEED DATA
+   ============================================================ */
+async function seed(){
+  const d = addDays;
+  const db = {seq:{inv:1006}, users:[], patients:[], history:[], diagnoses:[], treatments:[], results:[], appointments:[], beds:[], payments:[], news:[], messages:[], donations:[], audit:[]};
+  const U = [['admin','admin123','System Administrator','admin'],['dr.juma','doctor123','Dr. Juma Mwakyusa','doctor'],['dr.neema','doctor123','Dr. Neema Mushi','doctor'],
+             ['reception','recep123','Rehema Said','receptionist'],['lab','lab123','Peter Kimaro','lab'],['amina','patient123','Amina Hassan','patient','MLH-0001']];
+  for(const [username,pw,name,role,patientId] of U) db.users.push({id:uid('U'), username, name, role, patientId:patientId||null, active:true, pass: await hash(pw)});
+  const P = [['Amina','Hassan','Female','1994-03-12','0754 112 233','Mlali, Morogoro','O+','Penicillin','NHIF','Hassan Omari','0754 000 111'],
+             ['John','Mwakalinga','Male','1981-07-25','0713 445 566','Mzumbe, Morogoro','A+','None','CHF','Mary Mwakalinga','0713 000 222'],
+             ['Fatuma','Juma','Female','2015-11-02','0786 223 344','Mlali, Morogoro','B+','None','NHIF','Juma Ally (father)','0786 000 333'],
+             ['Emmanuel','Shayo','Male','1967-01-30','0765 998 877','Morogoro Town','AB+','Sulfa drugs','Private','Anna Shayo','0765 000 444'],
+             ['Grace','Lyimo','Female','1999-09-14','0744 556 677','Mvomero, Morogoro','O-','None','None','Joseph Lyimo','0744 000 555'],
+             ['Hamisi','Ally','Male','1958-05-08','0719 887 766','Mlali, Morogoro','A-','Aspirin','NHIF','Zainabu Hamisi','0719 000 666']];
+  P.forEach((p,i) => db.patients.push({id:'MLH-'+String(i+1).padStart(4,'0'), first:p[0], last:p[1], gender:p[2], dob:p[3], phone:p[4], email:'', address:p[5], blood:p[6], allergies:p[7], insurance:p[8], kin:p[9], kinPhone:p[10], registered:d(-90+i*9)}));
+  const by1='Dr. Juma Mwakyusa', by2='Dr. Neema Mushi', lab='Peter Kimaro';
+  const add = (coll, pre, arr) => arr.forEach(r => db[coll].push({id:uid(pre), ...r}));
+  add('history','H',[
+    {patientId:'MLH-0001',date:'2015-06-10',category:'Allergy',condition:'Penicillin allergy',notes:'Generalised rash after amoxicillin.',by:by1},
+    {patientId:'MLH-0001',date:'2023-04-02',category:'Past illness',condition:'Uncomplicated malaria',notes:'Treated with ALu, full recovery.',by:by1},
+    {patientId:'MLH-0002',date:'2010-02-18',category:'Surgery',condition:'Appendectomy',notes:'No complications.',by:by2},
+    {patientId:'MLH-0002',date:'2018-08-01',category:'Chronic condition',condition:'Hypertension',notes:'On medication since diagnosis.',by:by2},
+    {patientId:'MLH-0004',date:'2016-05-20',category:'Chronic condition',condition:'Type 2 diabetes mellitus',notes:'',by:by1},
+    {patientId:'MLH-0004',date:'2016-05-20',category:'Family history',condition:'Mother had diabetes',notes:'',by:by1},
+    {patientId:'MLH-0006',date:'2005-01-01',category:'Chronic condition',condition:'Bronchial asthma',notes:'Seasonal exacerbations.',by:by1}]);
+  add('diagnoses','D',[
+    {patientId:'MLH-0001',date:d(-5),code:'B54',name:'Malaria, unspecified',severity:'Moderate',status:'Resolved',notes:'mRDT positive; fever 38.9°C.',by:by1},
+    {patientId:'MLH-0002',date:d(-30),code:'I10',name:'Essential hypertension',severity:'Moderate',status:'Chronic',notes:'BP 150/95 mmHg.',by:by2},
+    {patientId:'MLH-0003',date:d(-1),code:'J06.9',name:'Acute upper respiratory infection',severity:'Mild',status:'Active',notes:'Cough and runny nose 3 days.',by:by1},
+    {patientId:'MLH-0004',date:d(-3),code:'E11.9',name:'Type 2 diabetes mellitus',severity:'Moderate',status:'Chronic',notes:'Fasting glucose elevated.',by:by1},
+    {patientId:'MLH-0005',date:d(-14),code:'Z34.0',name:'Supervision of normal first pregnancy',severity:'Mild',status:'Active',notes:'GA 24 weeks.',by:by2},
+    {patientId:'MLH-0006',date:d(-2),code:'J45.9',name:'Asthma, acute exacerbation',severity:'Severe',status:'Active',notes:'Admitted for nebulisation.',by:by1}]);
+  add('treatments','T',[
+    {patientId:'MLH-0001',date:d(-5),type:'Medication',medication:'Artemether-Lumefantrine (ALu)',dosage:'4 tabs twice daily',duration:'3 days',notes:'',by:by1},
+    {patientId:'MLH-0001',date:d(-5),type:'Medication',medication:'Paracetamol 1 g',dosage:'Three times daily',duration:'3 days',notes:'',by:by1},
+    {patientId:'MLH-0002',date:d(-30),type:'Medication',medication:'Amlodipine 5 mg',dosage:'Once daily',duration:'Ongoing',notes:'Review monthly.',by:by2},
+    {patientId:'MLH-0003',date:d(-1),type:'Medication',medication:'Amoxicillin syrup 250 mg',dosage:'Three times daily',duration:'5 days',notes:'',by:by1},
+    {patientId:'MLH-0004',date:d(-3),type:'Medication',medication:'Metformin 500 mg',dosage:'Twice daily',duration:'Ongoing',notes:'Diet counselling given.',by:by1},
+    {patientId:'MLH-0006',date:d(-2),type:'Therapy',medication:'Salbutamol nebulisation',dosage:'Every 6 hours',duration:'48 hours',notes:'',by:by1}]);
+  add('results','R',[
+    {patientId:'MLH-0001',date:d(-5),test:'Malaria (mRDT)',value:'Positive',range:'Negative',flag:'Positive',status:'Ready',notes:'',by:lab},
+    {patientId:'MLH-0001',date:d(-5),test:'Full Blood Count',value:'Hb 11.2 g/dL',range:'12–16 g/dL',flag:'Low',status:'Ready',notes:'Mild anaemia.',by:lab},
+    {patientId:'MLH-0001',date:d(-1),test:'Malaria (mRDT)',value:'Negative',range:'Negative',flag:'Negative',status:'Ready',notes:'Follow-up test.',by:lab},
+    {patientId:'MLH-0004',date:d(-3),test:'Blood Glucose',value:'9.8 mmol/L (fasting)',range:'3.9–5.6 mmol/L',flag:'High',status:'Ready',notes:'',by:lab},
+    {patientId:'MLH-0002',date:d(0),test:'Renal Function',value:'',range:'',flag:'',status:'Pending',notes:'',by:lab},
+    {patientId:'MLH-0003',date:d(0),test:'Full Blood Count',value:'',range:'',flag:'',status:'Pending',notes:'',by:lab}]);
+  add('appointments','A',[
+    {patientId:'MLH-0001',date:d(0),time:'09:00',dept:'General OPD',doctor:by1,reason:'Malaria follow-up',status:'Scheduled',by:'Rehema Said'},
+    {patientId:'MLH-0002',date:d(0),time:'09:30',dept:'General OPD',doctor:by2,reason:'Blood pressure review',status:'Checked-in',by:'Rehema Said'},
+    {patientId:'MLH-0005',date:d(0),time:'10:00',dept:'Maternity & RCH',doctor:by2,reason:'Antenatal clinic visit',status:'Scheduled',by:'Rehema Said'},
+    {patientId:'MLH-0003',date:d(1),time:'08:30',dept:'Paediatrics',doctor:by1,reason:'Review of cough',status:'Scheduled',by:'Rehema Said'},
+    {patientId:'MLH-0001',date:d(3),time:'14:00',dept:'General OPD',doctor:by1,reason:'Review FBC results (anaemia)',status:'Scheduled',by:'Amina Hassan'},
+    {patientId:'MLH-0004',date:d(-3),time:'11:00',dept:'General OPD',doctor:by1,reason:'Frequent urination, fatigue',status:'Completed',by:'Rehema Said'}]);
+  const wards = [['General Ward (Male)','GM',6,15000],['General Ward (Female)','GF',6,15000],['Maternity Ward','MT',4,20000],['Paediatric Ward','PD',4,10000],['Private Room','PR',4,50000]];
+  wards.forEach(([w,c,n,r]) => { for(let i=1;i<=n;i++) db.beds.push({id:c+'-'+String(i).padStart(2,'0'), ward:w, rate:r, status:'Available', patientId:null, from:null}); });
+  const sb = (id,o) => Object.assign(db.beds.find(b=>b.id===id), o);
+  sb('GM-02',{status:'Occupied',patientId:'MLH-0006',from:d(-2)});
+  sb('PD-01',{status:'Occupied',patientId:'MLH-0003',from:d(-1)});
+  sb('PR-01',{status:'Reserved',patientId:'MLH-0005',from:d(60)});
+  sb('GF-03',{status:'Cleaning'});
+  db.payments = [
+    {id:'INV-1001',patientId:'MLH-0001',date:d(-5),item:'Consultation – General OPD',amount:10000,status:'Paid',method:'M-Pesa',ref:'TXN8K2M4Q'},
+    {id:'INV-1002',patientId:'MLH-0001',date:d(-5),item:'Laboratory – mRDT & FBC',amount:15000,status:'Paid',method:'M-Pesa',ref:'TXN8K2M9Z'},
+    {id:'INV-1003',patientId:'MLH-0002',date:d(-30),item:'Consultation – General OPD',amount:10000,status:'Unpaid',method:'',ref:''},
+    {id:'INV-1004',patientId:'MLH-0004',date:d(-3),item:'Consultation + blood glucose',amount:18000,status:'Paid',method:'Cash',ref:'CASH-1004'},
+    {id:'INV-1005',patientId:'MLH-0001',date:d(-5),item:'Pharmacy – ALu & Paracetamol',amount:8500,status:'Unpaid',method:'',ref:''}];
+  add('news','N',[
+    {type:'Event',title:'Free diabetes & blood pressure screening day',date:d(7),location:'Hospital grounds, 8:00 AM – 3:00 PM',body:'Come for free blood sugar and blood pressure checks. Nutrition advice will be available.'},
+    {type:'Event',title:'Community blood donation campaign',date:d(14),location:'Outpatient department',body:'Help us restock the blood bank. Every donor saves up to three lives.'},
+    {type:'News',title:'New maternity ward now open',date:d(-10),location:'',body:'Our expanded maternity ward adds four new beds and a dedicated antenatal clinic room.'},
+    {type:'News',title:'Same-day laboratory results',date:d(-20),location:'',body:'Most routine laboratory results are now available the same day through the patient portal.'}]);
+  db.messages.push({id:uid('M'),name:'Joseph Mrema',email:'joseph@example.com',phone:'0755 123 456',subject:'Visiting hours',msg:'What are the visiting hours for the general ward?',date:d(-1),read:false});
+  db.donations.push({id:uid('G'),name:'Anonymous',amount:50000,method:'M-Pesa',msg:'For the maternity ward.',date:d(-6)},{id:uid('G'),name:'Mlali Women Group',amount:200000,method:'Bank transfer',msg:'Keep up the good work.',date:d(-12)});
+  db.audit.push({t:new Date().toISOString(),u:'system',a:'Database initialised with demo data'});
+  db.adminCode = await hash('code:2468');
+  return db;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function route(){ return (location.hash.replace(/^#\/?/,'') || 'home').split('/'); }
+function render(){
+  const r = route();
+  if(r[0] === 'app'){
+    if(!ME) return nav('#/login');
+    const page = r[1] || (ME.role==='patient' ? 'myhealth' : 'dashboard');
+    return renderApp(page, r[2]);
+  }
+  if(ME && (r[0]==='login' || r[0]==='signup' || r[0]==='admin')) return nav('#/app');
+  renderPublic(r[0]);
+}
+window.addEventListener('hashchange', () => { closeModal(); render(); });
+
+/* ============================================================
+   PUBLIC WEBSITE (home, news & events, contact, donate, login)
+   ============================================================ */
+function renderPublic(page){
+  const links = [['home','Services'],['news','News & Events'],['contact','Contact'],['donate','Donate'],['signup','Register'],['admin','🛡 Admin']];
+  const pages = {home:pubHome, news:pubNews, contact:pubContact, donate:pubDonate, login:pubLogin, signup:pubSignup, admin:pubAdmin};
+  const body = (pages[page] || pubHome)();
+  $('#app').innerHTML = `
+  <header class="pub-h"><div class="in">
+    <a href="#/home" class="logo">${brandSmall(40)}</a>
+    <nav>${links.map(([k,l])=>`<a href="#/${k}" class="${page===k?'on':''}">${l}</a>`).join('')}
+      ${ME ? `<a href="#/app" class="btn">Open dashboard</a>` : `<a href="#/login" class="btn">Sign in</a>`}${themeToggle()}</nav>
+  </div></header>
+  <main class="wrap">${body}</main>
+  <footer class="pub-f"><div class="in">
+    <div><b style="color:#fff">${HOSPITAL}</b><br>Mlali, Morogoro, Tanzania<br>Tel: +255 7XX XXX XXX · Emergency 24/7</div>
+    <div>OPD: Mon–Sat 7:30 AM – 8:00 PM<br>Laboratory: 24 hours<br>Visiting hours: 4:00 – 6:00 PM</div>
+    <div>Computerized Medical Records<br>Management System — Prototype<br><span style="color:#64748b">Photos: Unsplash (Unsplash License)</span></div>
+  </div></footer>`;
+  window.scrollTo(0,0);
+  initMotion();
+}
+function pubHome(){
+  const items = [...DB.news].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const med = [['opd','General OPD','Consultation and treatment for adults. Mon–Sat, 7:30 AM – 8:00 PM.'],['paediatrics','Paediatrics','Child health care, growth monitoring and immunization.'],
+    ['maternity','Maternity & RCH','Antenatal and postnatal care, safe delivery and family planning.'],['laboratory','Laboratory','Blood, malaria, glucose, urine and other tests. Open 24 hours.'],
+    ['pharmacy','Pharmacy','Prescribed medicines dispensed on site.'],['dental','Dental Clinic','Dental check-ups, fillings and extractions.'],
+    ['eye','Eye Clinic','Eye examinations and treatment of eye conditions.'],['surgery','Surgery','Minor and major surgical procedures.'],
+    ['wards','Inpatient Wards','General, maternity and paediatric wards, plus private rooms.'],['emergency','Emergency','Emergency care 24 hours a day, 7 days a week.']];
+  const online = [['appointments','Book appointments','Schedule a visit with a doctor online.'],['results','View lab results','See your results as soon as they are ready.'],
+    ['payment','Pay online','Pay bills with M-Pesa, Tigo Pesa, Airtel Money or card.'],['room','Book a room','Reserve a ward bed or private room in advance.'],
+    ['records','My medical records','View your history, diagnoses and treatments, and download your report.']];
+  const cards = list => list.map(s=>`<div class="rv"><div class="card pic"><div class="imgw"><img src="images/${s[0]}.jpg" alt="${esc(s[1])}" loading="lazy"></div><div class="b"><h3>${s[1]}</h3><div class="mut">${s[2]}</div></div></div></div>`).join('');
+  return `
+  <section class="banner"><div><h1>Welcome to ${HOSPITAL}</h1><p>Quality, compassionate care, with your medical records kept safe and in one place.</p>
+    <a class="btn lg" href="#/signup">Register as a patient</a></div></section>
+  <h2 class="sec rv" data-s="slide-left">Our services</h2><div class="svc">${cards(med)}</div>
+  <h2 class="sec rv" data-s="slide-left">Online services for patients</h2><div class="svc">${cards(online)}</div>
+  <div class="grid2" style="margin-bottom:24px">
+    <div class="card"><div class="ch"><h3>Latest news &amp; events</h3><a href="#/news">View all →</a></div>${items.map(newsItem).join('')}</div>
+    <div class="card"><h3>Need help?</h3><p class="mut">Call our front desk on +255 7XX XXX XXX or <a href="#/contact">send us a message</a>.</p>
+      <h3>Support us</h3><p class="mut">Your donation helps us buy equipment and medicines. <a href="#/donate">Donate →</a></p></div>
+  </div>
+  <section id="register" class="card reg">${brandBlock()}<h2 style="text-align:center">Register as a patient</h2>
+    <p class="mut">Create your account to use the online services above. Fill in <b>all</b> the required fields (<span class="req">*</span>). After registering you will go to the sign-in page.
+    Already registered? <a href="#/login">Sign in</a></p>${signupForm()}</section>`;
+}
+/* ---------- Photo motion: entrance styles + mouse-following tilt/parallax ---------- */
+const APPEAR = ['fade-up','zoom-in','slide-left','flip','slide-right','rotate-in','blur-in','drop'];
+let motionIO = null;
+function initMotion(){
+  const els = document.querySelectorAll('.rv');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ els.forEach(e=>e.classList.add('in')); return; }
+  if(motionIO) motionIO.disconnect();
+  motionIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); motionIO.unobserve(e.target); } }), {threshold:.12});
+  let k = 0;
+  els.forEach(el => {
+    const s = el.dataset.s || APPEAR[k++ % APPEAR.length];
+    el.classList.add('reveal', s); el.style.setProperty('--d', ((k-1) % 5) * 0.09 + 's'); motionIO.observe(el);
+  });
+  document.querySelectorAll('.pic').forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+      c.style.transform = `perspective(700px) rotateX(${(-y*12).toFixed(2)}deg) rotateY(${(x*14).toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+      c.style.setProperty('--ix', (-x*18).toFixed(1)+'px'); c.style.setProperty('--iy', (-y*14).toFixed(1)+'px');
+      c.style.setProperty('--gx', ((x+.5)*100).toFixed(0)+'%'); c.style.setProperty('--gy', ((y+.5)*100).toFixed(0)+'%');
+      c.classList.add('hov');
+    });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; c.classList.remove('hov'); });
+  });
+  const b = document.querySelector('.banner');
+  if(b){
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+      b.style.setProperty('--bx', (-x*40).toFixed(1)+'px'); b.style.setProperty('--by', (-y*24).toFixed(1)+'px');
+      b.style.setProperty('--tx', (x*14).toFixed(1)+'px'); b.style.setProperty('--ty', (y*8).toFixed(1)+'px');
+    });
+    b.addEventListener('pointerleave', () => ['--bx','--by','--tx','--ty'].forEach(p => b.style.setProperty(p,'0px')));
+  }
+}
+function newsItem(n){
+  return `<div class="news-item ${n.type==='Event'?'ev':''}"><div class="sm mut">${badge(n.type)} ${esc(n.date)}${n.location?' · '+esc(n.location):''}</div><b>${esc(n.title)}</b><div class="mut">${esc(n.body)}</div></div>`;
+}
+function pubNews(){
+  const ev = DB.news.filter(n=>n.type==='Event').sort((a,b)=>a.date.localeCompare(b.date));
+  const nw = DB.news.filter(n=>n.type==='News').sort((a,b)=>b.date.localeCompare(a.date));
+  return `<h2>News &amp; Events</h2><div class="grid2"><div class="card"><h3>Upcoming events</h3>${ev.map(newsItem).join('')||empty()}</div><div class="card"><h3>Hospital news</h3>${nw.map(newsItem).join('')||empty()}</div></div>`;
+}
+function pubContact(){
+  return `<h2>Contact us</h2><div class="grid2">
+  <div class="card"><form onsubmit="return sendContact(event)"><div class="form">
+    <label>Full name <span class="req">*</span><input name="name" required></label>
+    <label>Phone<input name="phone" pattern="[0-9+ \\-]{9,15}" title="9–15 digits"></label>
+    <label class="full">Email <span class="req">*</span><input name="email" type="email" required></label>
+    <label class="full">Subject <span class="req">*</span><input name="subject" required></label>
+    <label class="full">Message <span class="req">*</span><textarea name="msg" rows="5" required></textarea></label>
+  </div><div class="actions"><button class="btn">Send message</button></div></form></div>
+  <div class="card"><h3>${HOSPITAL}</h3><p>Mlali, Morogoro, Tanzania</p><p><b>Reception:</b> +255 7XX XXX XXX<br><b>Emergency:</b> 24 hours, 7 days</p><p><b>OPD hours:</b> Mon–Sat 7:30 AM – 8:00 PM<br><b>Visiting hours:</b> 4:00 – 6:00 PM</p></div></div>`;
+}
+function sendContact(e){
+  e.preventDefault(); const d = formData(e.target);
+  DB.messages.unshift({id:uid('M'), ...d, date:today(), read:false}); log('Contact message received from '+d.name, 'guest');
+  e.target.reset(); toast('Thank you — your message has been sent.'); return false;
+}
+function pubDonate(){
+  return `<h2>Support ${HOSPITAL}</h2><div class="grid2">
+  <div class="card"><div class="alert a">Prototype: donation payment is simulated. No money is transferred.</div>
+  <form onsubmit="return donate(event)"><div class="form">
+    <label class="full">Amount (TSh) <span class="req">*</span>
+      <div class="amts">${[10000,50000,100000,500000].map(a=>`<button type="button" class="btn ghost sm" onclick="this.form.amount.value=${a}">${a.toLocaleString()}</button>`).join('')}</div>
+      <input name="amount" type="number" min="1000" required placeholder="Other amount"></label>
+    <label>Your name<input name="name" placeholder="Leave blank to stay anonymous"></label>
+    <label>Payment method <span class="req">*</span><select name="method" required><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>Bank transfer</option></select></label>
+    <label class="full">Message<textarea name="msg" rows="3"></textarea></label>
+  </div><div class="actions"><button class="btn">Donate</button></div></form></div>
+  <div class="card"><h3>Where your donation goes</h3><ul><li>Medical equipment for the maternity ward</li><li>Medicines for children and the elderly</li><li>Free community screening days</li></ul>
+  <p class="mut">Total received so far: <b>${money(DB.donations.reduce((s,x)=>s+ +x.amount,0))}</b></p></div></div>`;
+}
+function donate(e){
+  e.preventDefault(); const d = formData(e.target);
+  DB.donations.unshift({id:uid('G'), name:d.name||'Anonymous', amount:+d.amount, method:d.method, msg:d.msg, date:today()});
+  log(`Donation of ${money(d.amount)} received`, 'guest');
+  openModal(`<h2>Thank you! 💚</h2><p>Your donation of <b>${money(d.amount)}</b> via ${esc(d.method)} has been recorded.</p><div class="actions"><button class="btn" onclick="closeModal();nav('#/home')">Done</button></div>`);
+  return false;
+}
+function pubLogin(){
+  const demo = [['dr.juma','doctor123','Doctor'],['dr.neema','doctor123','Doctor'],['reception','recep123','Receptionist'],['lab','lab123','Lab technician'],['amina','patient123','Patient']];
+  return `<div class="auth card">${brandBlock()}<h2 style="text-align:center">Sign in</h2><p class="mut" style="text-align:center">Staff and patients sign in to access the records system.</p>
+  ${PREFILL?`<div class="alert i">${esc(PREFILL.msg)}</div>`:''}
+  <form onsubmit="return doLogin(event)" oninput="dodgeReset(this)"><div class="form" style="grid-template-columns:1fr">
+    <label>Username <span class="req">*</span><input name="username" required autocomplete="username" value="${esc(PREFILL?PREFILL.u:'')}"></label>
+    <label>Password <span class="req">*</span><input name="password" type="password" required autocomplete="current-password"></label>
+  </div>${dodgeButton('Sign in')}</form>${(PREFILL=null,'')}
+  <p class="sm" style="text-align:center">New patient? <a href="#/signup">Create an account</a> · Administrator? <a href="#/admin">Go to the Admin area 🛡</a></p>
+  <hr style="border:0;border-top:1px solid var(--bd)"><div class="sm mut">Demo accounts (click to fill):</div>
+  <div class="demo">${demo.map(d=>`<button onclick="fillLogin('${d[0]}','${d[1]}')"><b>${d[2]}</b><br>${d[0]} / ${d[1]}</button>`).join('')}</div></div>`;
+}
+function fillLogin(u,p){ const f=$('.auth form'); f.username.value=u; f.password.value=p; dodgeReset(f); }
+/* "Runaway" button: it moves away from the pointer until every required field is filled */
+function dodgeButton(label){
+  return `<div class="dodge-zone"><button class="btn lg dodge" onpointerenter="dodge(this)" onpointerdown="dodge(this,event)">${label}</button><div class="dhint sm"></div></div>`;
+}
+function formReady(f){ return f.checkValidity() && (!f.confirm || f.confirm.value === f.password.value); }
+function dodge(b, e){
+  const f = b.form, hint = f.querySelector('.dhint');
+  if(formReady(f)){ b.style.transform = ''; return; }
+  if(e) e.preventDefault();
+  f.classList.add('touched');
+  const z = b.parentElement.getBoundingClientRect(), maxX = Math.max(60, z.width/2 - b.offsetWidth/2 - 10);
+  let x, y;
+  do { x = (Math.random()*2-1)*maxX; y = (Math.random()*2-1)*35; } while(Math.abs(x - (b._x||0)) < 70);
+  b._x = x; b.style.transform = `translate(${x}px,${y}px)`;
+  const missing = [...f.querySelectorAll(':invalid')].filter(el=>el.name).length;
+  hint.className = 'dhint sm err';
+  hint.textContent = missing ? `Fill in all the required fields first: ${missing} still empty or invalid (marked in red).` : 'The passwords do not match.';
+}
+function dodgeReset(f){
+  const b = f.querySelector('.dodge'), hint = f.querySelector('.dhint'); if(!b) return;
+  if(formReady(f)){ b.style.transform = ''; b._x = 0; hint.className = 'dhint sm ok'; hint.textContent = 'All fields filled ✓ You can continue.'; }
+  else if(f.classList.contains('touched')){ const n = [...f.querySelectorAll(':invalid')].filter(el=>el.name).length; hint.className='dhint sm err'; hint.textContent = n ? `${n} field(s) still need filling.` : 'The passwords do not match.'; }
+}
+async function doLogin(e){
+  e.preventDefault(); const f = formData(e.target);
+  if(Date.now() < LOCK){ showErr(e.target, `Too many failed attempts. Try again in ${Math.ceil((LOCK-Date.now())/1000)} seconds.`); return false; }
+  const u = DB.users.find(x => x.username.toLowerCase() === f.username.toLowerCase());
+  const h = await hash(f.password);
+  if(!u || u.pass !== h){
+    FAILS++; log('Failed sign-in attempt for "'+f.username+'"', 'guest');
+    if(FAILS >= 5){ LOCK = Date.now()+30000; FAILS = 0; }
+    showErr(e.target, 'Invalid username or password.'); return false;
+  }
+  if(!u.active){ showErr(e.target, 'This account is disabled. Contact the administrator.'); return false; }
+  if(u.role === 'admin'){ log('Admin account "'+u.username+'" tried the public sign-in page (blocked)', 'guest'); showErr(e.target, 'Administrator accounts must sign in through the Admin area.'); return false; }
+  FAILS = 0; ME = u; sessionStorage.setItem(SK, u.id); lastActivity = Date.now(); log('Signed in');
+  nav('#/app'); return false;
+}
+
+/* ---------- ADMIN AREA: separate, restricted sign-in for administrators ---------- */
+let AFAILS = 0, ALOCK = 0;
+function pubAdmin(){
+  return `<div class="admin-zone"><div class="auth card admin-card">
+    <div class="brand">${logoSVG(80)}<div class="bt"><div class="bn">MLALI</div><div class="bh">HOSPITAL</div></div></div>
+    <div class="admin-badge">🛡 ADMINISTRATOR PORTAL</div>
+    <p class="sm" style="text-align:center;opacity:.8">Restricted area. Authorised system administrators only. All sign-in attempts are recorded in the audit log.</p>
+    <form onsubmit="return doAdminLogin(event)" oninput="dodgeReset(this)"><div class="form" style="grid-template-columns:1fr">
+      <label>Admin username <span class="req">*</span><input name="username" required autocomplete="username"></label>
+      <label>Password <span class="req">*</span><input name="password" type="password" required autocomplete="current-password"></label>
+      <label>Admin access code <span class="req">*</span><input name="code" type="password" inputmode="numeric" required pattern="[0-9]{4,8}" placeholder="4–8 digit security code"></label>
+    </div>${dodgeButton('🔐 Enter admin area')}</form>
+    <div class="admin-demo sm">Demo: <b>admin</b> / <b>admin123</b> · access code <b>2468</b> <button type="button" class="btn sm ghost" onclick="fillAdmin()">Fill</button></div>
+    <p class="sm" style="text-align:center;margin-bottom:0"><a href="#/login">← Staff &amp; patient sign in</a></p>
+  </div></div>`;
+}
+function fillAdmin(){ const f = $('.admin-card form'); f.username.value='admin'; f.password.value='admin123'; f.code.value='2468'; dodgeReset(f); }
+async function doAdminLogin(e){
+  e.preventDefault(); const f = formData(e.target);
+  if(Date.now() < ALOCK){ showErr(e.target, `Admin area locked after repeated failures. Try again in ${Math.ceil((ALOCK-Date.now())/1000)} seconds.`); return false; }
+  const u = DB.users.find(x => x.username.toLowerCase() === f.username.toLowerCase());
+  const ok = u && u.role === 'admin' && u.pass === await hash(f.password) && DB.adminCode === await hash('code:'+f.code);
+  if(!ok){
+    AFAILS++; log('FAILED admin sign-in attempt for "'+f.username+'"', 'guest');
+    if(AFAILS >= 3){ ALOCK = Date.now()+60000; AFAILS = 0; }
+    showErr(e.target, 'Access denied: invalid admin credentials or access code.'); return false;
+  }
+  if(!u.active){ showErr(e.target, 'This administrator account is disabled.'); return false; }
+  AFAILS = 0; ME = u; sessionStorage.setItem(SK, u.id); lastActivity = Date.now(); log('Administrator signed in via Admin area');
+  nav('#/app/dashboard'); return false;
+}
+async function changeAdminCode(e){
+  e.preventDefault(); const d = formData(e.target);
+  if(DB.adminCode !== await hash('code:'+d.old)){ showErr(e.target, 'Current access code is incorrect.'); return false; }
+  if(d.new1 !== d.new2){ showErr(e.target, 'New codes do not match.'); return false; }
+  DB.adminCode = await hash('code:'+d.new1); log('Changed the admin access code'); e.target.reset(); toast('Admin access code changed'); return false;
+}
+function pubSignup(){
+  return `<div class="auth card" style="max-width:680px">${brandBlock()}<h2 style="text-align:center">Patient registration</h2><p class="mut" style="text-align:center">Create an account to book appointments, view results, pay bills and book rooms online.
+  Already registered? <a href="#/login">Sign in</a></p>${signupForm()}</div>`;
+}
+function signupForm(){
+  return `<form onsubmit="return doSignup(event)" oninput="dodgeReset(this)"><div class="form">${patientFields({})}
+    <label>Username <span class="req">*</span><input name="username" required minlength="3" placeholder="At least 3 characters"></label>
+    <label>Password <span class="req">*</span><input name="password" type="password" required minlength="6" placeholder="At least 6 characters"></label>
+    <label class="full">Confirm password <span class="req">*</span><input name="confirm" type="password" required></label>
+  </div>${dodgeButton('Register')}</form>`;
+}
+async function doSignup(e){
+  e.preventDefault(); const d = formData(e.target);
+  const err = validatePatient(d) || (d.password !== d.confirm ? 'Passwords do not match.' : '') || (DB.users.some(u=>u.username.toLowerCase()===d.username.toLowerCase()) ? 'Username already taken.' : '');
+  if(err){ showErr(e.target, err); return false; }
+  const p = newPatient(d);
+  const u = {id:uid('U'), username:d.username, name:p.first+' '+p.last, role:'patient', patientId:p.id, active:true, pass: await hash(d.password)};
+  DB.users.push(u); log('Patient self-registered: '+p.id, d.username);
+  PREFILL = {u:d.username, msg:`Registration successful! Your patient number is ${p.id}. Please sign in with your username and password.`};
+  nav('#/login'); return false;
+}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+function renderApp(page, arg){
+  const perm = page === 'patient' ? 'patients' : page;
+  let body;
+  if(!can(perm)){
+    log('ACCESS DENIED to module "'+page+'"');
+    body = `<div class="card"><div class="alert r"><b>403 – Access denied.</b> Your role (${ROLES[ME.role]}) is not permitted to open this module. This attempt has been logged.</div></div>`;
+  } else {
+    const P = {dashboard:pgDashboard, patients:pgPatients, patient:()=>pgPatient(arg), appointments:pgAppointments, reports:()=>pgReports(arg),
+      beds:pgBeds, payments:pgPayments, news:pgNews, inbox:pgInbox, users:pgUsers, audit:pgAudit, about:pgAbout,
+      myhealth:pgMyHealth, myappts:pgMyAppts, myresults:pgMyResults, mybills:pgMyBills, mybeds:pgMyBeds};
+    body = PAGE_TYPE[page] ? pgRecords(PAGE_TYPE[page]) : (P[page] ? P[page]() : empty('Page not found'));
+  }
+  let navHtml = '', pending = '';
+  NAV.forEach(n => { if(n.length===1){ pending = n[0]; return; } if(!can(n[0])) return;
+    if(pending){ navHtml += `<div class="grp">${pending}</div>`; pending=''; }
+    navHtml += `<a href="#/app/${n[0]}" class="${page===n[0]||(page==='patient'&&n[0]==='patients')?'on':''}"><span>${n[2]}</span>${n[1]}</a>`; });
+  $('#app').innerHTML = `<div class="shell">
+    <aside class="side"><a href="#/home" class="logo">${brandSmall(38)}</a><nav>${navHtml}</nav>
+      <div style="padding:12px 16px" class="sm"><a href="#/home" style="color:#94a3b8">← Public website</a></div></aside>
+    <div class="main">
+      <div class="top"><h2>${esc(TITLES[page]||'')}</h2>
+        <div class="who">${themeToggle()}<div style="text-align:right"><b>${esc(ME.name)}</b><div class="sm mut">${ROLES[ME.role]}${ME.patientId?' · '+ME.patientId:''}</div></div>
+        <div class="av">${initials(ME.name)}</div><button class="btn ghost sm" onclick="logout()">Sign out</button></div></div>
+      <div class="content">${body}</div>
+    </div></div>`;
+}
+/* Day / night theme switch (sun = day, moon = night), remembered in this browser */
+const SUN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>`;
+const MOON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>`;
+function themeToggle(){
+  return `<div class="theme-area"><span class="sm mut tl">${isDark()?'Night':'Day'}</span><button type="button" class="tt" onclick="toggleTheme()" role="switch" aria-checked="${isDark()}" aria-label="Night mode" title="Switch between day (sun) and night (moon) mode">
+    <span class="ti sun">${SUN}</span><span class="ti moon">${MOON}</span><i class="knob"><span class="k-sun">${SUN}</span><span class="k-moon">${MOON}</span></i></button></div>`;
+}
+function isDark(){ return document.documentElement.dataset.theme === 'dark'; }
+function toggleTheme(){
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; localStorage.setItem('mlah_theme', t);
+  document.querySelectorAll('.tt').forEach(b => b.setAttribute('aria-checked', t==='dark'));
+  document.querySelectorAll('.theme-area .tl').forEach(s => s.textContent = t==='dark' ? 'Night' : 'Day');
+}
+function logout(reason){ const wasAdmin = ME && ME.role==='admin'; if(ME) log(reason || 'Signed out'); ME = null; sessionStorage.removeItem(SK); closeModal(); nav(wasAdmin ? '#/admin' : '#/login'); if(reason) toast(reason, 'err'); }
+
+/* ============================================================
+   FORMS (generic)
+   ============================================================ */
+function field([name,label,kind,req,opts], val){
+  const r = req ? 'required' : ''; val = val ?? '';
+  let input;
+  if(kind==='select') input = `<select name="${name}" ${r}>${req?'':'<option value="">—</option>'}${opts.map(o=>`<option ${o==val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(kind==='doctor') input = `<select name="${name}" ${r}><option value="">Select doctor…</option>${doctors().map(u=>`<option ${u.name==val?'selected':''}>${esc(u.name)}</option>`).join('')}</select>`;
+  else if(kind==='patient') input = `<select name="${name}" ${r}><option value="">Select patient…</option>${DB.patients.map(p=>`<option value="${p.id}" ${p.id==val?'selected':''}>${p.id} — ${esc(p.first+' '+p.last)}</option>`).join('')}</select>`;
+  else if(kind==='textarea') input = `<textarea name="${name}" rows="3" ${r}>${esc(val)}</textarea>`;
+  else input = `<input type="${kind}" name="${name}" value="${esc(val)}" ${r} ${kind==='number'?'min="0"':''}>`;
+  return `<label class="${kind==='textarea'||kind==='patient'?'full':''}">${esc(label)}${req?' <span class="req">*</span>':''}${input}</label>`;
+}
+function openRecForm(type, pid, id){
+  if(!canWrite(type)) return toast('Access denied', 'err');
+  const m = T[type], rec = id ? DB[m.coll].find(x=>x.id===id) : {};
+  const fields = (pid ? [] : [['patientId','Patient','patient',1]]).concat(m.form);
+  openModal(`<h2>${id?'Edit':'New'} ${m.label.toLowerCase()}</h2>${pid?`<p class="mut">Patient: <b>${esc(pname(pid))}</b> (${pid})</p>`:''}
+  <form onsubmit="return saveRec(event,'${type}','${pid||''}','${id||''}')"><div class="form">
+    ${fields.map(f => field(f, rec[f[0]] ?? (f[2]==='date' ? today() : ''))).join('')}
+  </div><div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`);
+}
+function saveRec(e, type, pid, id){
+  e.preventDefault(); const m = T[type];
+  if(!canWrite(type)){ showErr(e.target,'Access denied.'); return false; }
+  const d = formData(e.target); if(pid) d.patientId = pid; if(ME.role==='patient') d.patientId = ME.patientId;
+  const err = m.validate && m.validate(d, id); if(err){ showErr(e.target, err); return false; }
+  if(id){ Object.assign(DB[m.coll].find(x=>x.id===id), d, {updatedBy:ME.name}); log(`Updated ${m.label.toLowerCase()} ${id} (${d.patientId})`); }
+  else { DB[m.coll].unshift({id:uid(m.prefix), ...(m.defaults||{}), ...d, by:ME.name, created:new Date().toISOString()}); log(`Added ${m.label.toLowerCase()} for ${d.patientId}`); }
+  save(); closeModal(); toast(m.label+' saved'); render(); return false;
+}
+function delRec(type, id){
+  const m = T[type]; if(!canWrite(type)) return toast('Access denied','err');
+  if(!confirm('Delete this '+m.label.toLowerCase()+'? This cannot be undone.')) return;
+  DB[m.coll] = DB[m.coll].filter(x=>x.id!==id); log(`Deleted ${m.label.toLowerCase()} ${id}`); save(); render();
+}
+function recTable(type, rows, showP, ro){
+  const m = T[type]; if(!rows.length) return empty('No '+m.label.toLowerCase()+' records.');
+  const w = !ro && canWrite(type);
+  rows = [...rows].sort((a,b)=>String(b.date).localeCompare(a.date));
+  return `<div class="tw"><table id="t-${type}"><thead><tr>${showP?'<th>Patient</th>':''}${m.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Recorded by</th>${w?'<th></th>':''}</tr></thead><tbody>
+  ${rows.map(r=>`<tr>${showP?`<td>${can('patients')?`<a href="#/app/patient/${r.patientId}">${esc(pname(r.patientId))}</a>`:esc(pname(r.patientId))}<div class="sm mut">${r.patientId}</div></td>`:''}
+    ${m.cols.map(c=>`<td>${c[2]==='badge'?badge(r[c[0]]):esc(r[c[0]])}</td>`).join('')}<td class="mut sm">${esc(r.by)}</td>
+    ${w?`<td class="nowrap"><button class="btn sm ghost" onclick="openRecForm('${type}','${showP?'':r.patientId}','${r.id}')">Edit</button> <button class="btn sm danger" onclick="delRec('${type}','${r.id}')">Delete</button></td>`:''}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function pgRecords(type){
+  const m = T[type], rows = DB[m.coll];
+  return `<div class="card"><div class="ch"><h3>${esc(TITLES[Object.keys(PAGE_TYPE).find(k=>PAGE_TYPE[k]===type)])} (${rows.length})</h3>
+    <div class="row"><input class="search" placeholder="Search…" oninput="filterRows(this,'#t-${type}')">
+    ${canWrite(type)?`<button class="btn" onclick="openRecForm('${type}')">+ New ${m.label.toLowerCase()}</button>`:''}</div></div>
+    ${recTable(type, rows, true)}</div>`;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function pgDashboard(){
+  const t = today(), ta = DB.appointments.filter(a=>a.date===t);
+  const occ = DB.beds.filter(b=>b.status==='Occupied').length;
+  const paid = DB.payments.filter(p=>p.status==='Paid').reduce((s,p)=>s+ +p.amount,0);
+  const unpaid = DB.payments.filter(p=>p.status==='Unpaid').reduce((s,p)=>s+ +p.amount,0);
+  const k = [kpi('Registered patients', DB.patients.length), kpi("Today's appointments", ta.length), kpi('Beds occupied', occ+' / '+DB.beds.length), kpi('Pending lab results', DB.results.filter(r=>r.status==='Pending').length)];
+  if(can('payments')) k.push(kpi('Revenue collected', money(paid)), kpi('Outstanding bills', money(unpaid)));
+  return `<div class="alert i">Welcome, <b>${esc(ME.name)}</b>. You are signed in as <b>${ROLES[ME.role]}</b> — menus show only the modules your role can access.</div>
+  <div class="kpis">${k.join('')}</div>
+  <div class="grid2">
+    <div class="card"><div class="ch"><h3>Today's appointments</h3>${can('appointments')?'<a href="#/app/appointments">Manage →</a>':''}</div>${apptTable(ta, can('appointments')?'staff':'mini')}</div>
+    <div class="card"><h3>Pending lab results</h3>${recTable('result', DB.results.filter(r=>r.status==='Pending'), true, !can('results'))}</div>
+  </div>`;
+}
+
+/* ============================================================
+   PATIENTS
+   ============================================================ */
+function patientFields(p){
+  return [['first','First name','text',1],['last','Last name','text',1],['gender','Gender','select',1,['Female','Male']],['dob','Date of birth','date',1],
+    ['phone','Phone number','tel',1],['email','Email','email',0],['address','Address','text',1],['blood','Blood group','select',0,['A+','A-','B+','B-','AB+','AB-','O+','O-','Unknown']],
+    ['allergies','Known allergies','text',0],['insurance','Insurance','select',1,['None','NHIF','CHF','Private']],['kin','Next of kin','text',0],['kinPhone','Next of kin phone','tel',0]]
+    .map(f=>field(f, p[f[0]])).join('');
+}
+function validatePatient(d, id){
+  if(d.dob > today()) return 'Date of birth cannot be in the future.';
+  if(!/^[0-9+\s-]{9,15}$/.test(d.phone)) return 'Enter a valid phone number (9–15 digits).';
+  if(DB.patients.some(p=>p.id!==id && p.first.toLowerCase()===d.first.toLowerCase() && p.last.toLowerCase()===d.last.toLowerCase() && p.dob===d.dob))
+    return 'A patient with the same name and date of birth is already registered (possible duplicate).';
+  return '';
+}
+function newPatient(d){
+  const n = Math.max(0, ...DB.patients.map(p=>+p.id.split('-')[1])) + 1;
+  const p = {id:'MLH-'+String(n).padStart(4,'0'), first:d.first, last:d.last, gender:d.gender, dob:d.dob, phone:d.phone, email:d.email||'', address:d.address,
+    blood:d.blood||'Unknown', allergies:d.allergies||'None', insurance:d.insurance, kin:d.kin||'', kinPhone:d.kinPhone||'', registered:today()};
+  DB.patients.push(p); save(); return p;
+}
+function openPatientForm(id){
+  const p = id ? pat(id) : {};
+  openModal(`<h2>${id?'Edit patient '+id:'Register new patient'}</h2><form onsubmit="return savePatient(event,'${id||''}')"><div class="form">${patientFields(p)}</div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">${id?'Save changes':'Register patient'}</button></div></form>`);
+}
+function savePatient(e, id){
+  e.preventDefault(); const d = formData(e.target);
+  const err = validatePatient(d, id); if(err){ showErr(e.target, err); return false; }
+  if(id){ Object.assign(pat(id), d); log('Updated patient '+id); save(); toast('Patient updated'); closeModal(); render(); }
+  else { const p = newPatient(d); log('Registered patient '+p.id); toast('Registered '+p.id); closeModal(); nav('#/app/patient/'+p.id); }
+  return false;
+}
+function delPatient(id){
+  if(!can('users')) return toast('Only administrators can delete patients','err');
+  if(!confirm(`Delete ${pname(id)} (${id}) and ALL related records? This cannot be undone.`)) return;
+  ['history','diagnoses','treatments','results','appointments','payments'].forEach(c => DB[c] = DB[c].filter(r=>r.patientId!==id));
+  DB.beds.forEach(b => { if(b.patientId===id) Object.assign(b,{status:'Available',patientId:null,from:null}); });
+  DB.users = DB.users.filter(u=>u.patientId!==id);
+  DB.patients = DB.patients.filter(p=>p.id!==id); log('Deleted patient '+id); save(); nav('#/app/patients');
+}
+function pgPatients(){
+  return `<div class="card"><div class="ch"><h3>Patients (${DB.patients.length})</h3><div class="row">
+    <input class="search" placeholder="Search by name, ID, phone…" oninput="filterRows(this,'#ptable')">
+    ${can('registerPatient')?`<button class="btn" onclick="openPatientForm()">+ Register patient</button>`:''}</div></div>
+  <div class="tw"><table id="ptable"><thead><tr><th>Patient ID</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th><th>Address</th><th>Insurance</th><th>Registered</th><th></th></tr></thead><tbody>
+  ${[...DB.patients].reverse().map(p=>`<tr><td><b>${p.id}</b></td><td><a href="#/app/patient/${p.id}">${esc(p.first+' '+p.last)}</a></td><td>${esc(p.gender)}</td><td>${age(p.dob)}</td><td class="nowrap">${esc(p.phone)}</td><td>${esc(p.address)}</td><td>${esc(p.insurance)}</td><td>${esc(p.registered)}</td>
+  <td class="nowrap"><a class="btn sm ghost" href="#/app/patient/${p.id}">Open</a> ${can('registerPatient')?`<button class="btn sm ghost" onclick="openPatientForm('${p.id}')">Edit</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function patientHeader(p, actions){
+  const allergy = p.allergies && !/^none$/i.test(p.allergies);
+  return `${allergy?`<div class="alert r">⚠ <b>Allergy alert:</b> ${esc(p.allergies)}</div>`:''}
+  <div class="card"><div class="phead"><div class="av">${initials(p.first+' '+p.last)}</div>
+    <div style="flex:1"><h2 style="margin:0">${esc(p.first+' '+p.last)}</h2><div class="mut">${p.id} · ${esc(p.gender)} · ${age(p.dob)} years · Blood group ${esc(p.blood)}</div></div>
+    <div class="row">${actions||''}</div></div>
+    <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+    <div class="dl"><div><span>Date of birth</span><b>${esc(p.dob)}</b></div><div><span>Phone</span><b>${esc(p.phone)}</b></div><div><span>Address</span><b>${esc(p.address)}</b></div>
+    <div><span>Insurance</span><b>${esc(p.insurance)}</b></div><div><span>Next of kin</span><b>${esc(p.kin||'—')}</b> <span style="display:inline">${esc(p.kinPhone)}</span></div><div><span>Registered</span><b>${esc(p.registered)}</b></div></div></div>`;
+}
+function setTab(t){ TAB = t; render(); }
+function pgPatient(id){
+  const p = pat(id); if(!p) return empty('Patient not found.');
+  const tabs = [['overview','Overview'],['history','Medical history','history'],['diagnoses','Diagnoses','diagnoses'],['treatments','Treatments','treatments'],['results','Lab results','results'],['appointments','Appointments','appointments'],['billing','Billing','payments']].filter(t=>!t[2]||can(t[2]));
+  if(!tabs.some(t=>t[0]===TAB)) TAB = 'overview';
+  const of = c => DB[c].filter(r=>r.patientId===id);
+  const addBtn = type => canWrite(type) ? `<button class="btn" onclick="openRecForm('${type}','${id}')">+ New ${T[type].label.toLowerCase()}</button>` : '';
+  let c;
+  if(TAB==='overview'){
+    const active = of('diagnoses').filter(d=>d.status!=='Resolved'), up = of('appointments').filter(a=>a.date>=today() && a.status!=='Cancelled');
+    const bed = DB.beds.find(b=>b.patientId===id);
+    c = `<div class="kpis">${kpi('History entries',of('history').length)}${kpi('Diagnoses',of('diagnoses').length)}${kpi('Treatments',of('treatments').length)}${kpi('Lab tests',of('results').length)}${kpi('Visits',of('appointments').length)}</div>
+    ${bed?`<div class="alert a">🛏 ${bed.status} in <b>${esc(bed.ward)}</b>, bed ${bed.id}, since ${bed.from}.</div>`:''}
+    <div class="grid2"><div class="card"><h3>Active / chronic problems</h3>${can('diagnoses')?recTable('diagnosis',active,false,true):'<p class="mut">Clinical data is restricted to clinical staff.</p>'}</div>
+    <div class="card"><h3>Upcoming appointments</h3>${apptTable(up,'mini')}</div></div>`;
+  }
+  else if(TAB==='history') c = `<div class="card"><div class="ch"><h3>Medical history</h3>${addBtn('history')}</div>${recTable('history',of('history'))}</div>`;
+  else if(TAB==='diagnoses') c = `<div class="card"><div class="ch"><h3>Diagnoses</h3>${addBtn('diagnosis')}</div>${recTable('diagnosis',of('diagnoses'))}</div>`;
+  else if(TAB==='treatments') c = `<div class="card"><div class="ch"><h3>Treatment records</h3>${addBtn('treatment')}</div>${recTable('treatment',of('treatments'))}</div>`;
+  else if(TAB==='results') c = `<div class="card"><div class="ch"><h3>Lab results</h3>${addBtn('result')}</div>${recTable('result',of('results'))}</div>`;
+  else if(TAB==='appointments') c = `<div class="card"><div class="ch"><h3>Appointments</h3>${addBtn('appointment')}</div>${apptTable(of('appointments'),'staff',true)}</div>`;
+  else if(TAB==='billing') c = `<div class="card"><div class="ch"><h3>Billing</h3><button class="btn" onclick="openInvoiceForm('${id}')">+ New invoice</button></div>${invoiceTable(of('payments'),'staff',true)}</div>`;
+  const acts = (can('reports')?`<button class="btn ghost" onclick="printReport('${id}')">🖨 Medical report</button>`:'')
+    + (can('registerPatient')?`<button class="btn ghost" onclick="openPatientForm('${id}')">Edit</button>`:'')
+    + (can('users')?`<button class="btn danger" onclick="delPatient('${id}')">Delete</button>`:'');
+  return `<p><a href="#/app/patients">← All patients</a></p>${patientHeader(p, acts)}
+  <div class="tabs">${tabs.map(t=>`<a class="${TAB===t[0]?'on':''}" onclick="setTab('${t[0]}')">${t[1]}</a>`).join('')}</div>${c}`;
+}
+
+/* ============================================================
+   APPOINTMENTS
+   ============================================================ */
+function apptTable(rows, mode, hideP){
+  if(!rows.length) return empty('No appointments.');
+  rows = [...rows].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const showP = mode!=='patient' && !hideP;
+  return `<div class="tw"><table id="atable"><thead><tr><th>Date</th><th>Time</th>${showP?'<th>Patient</th>':''}<th>Doctor</th><th>Department</th><th>Reason</th><th>Status</th>${mode==='mini'?'':'<th></th>'}</tr></thead><tbody>
+  ${rows.map(a=>{
+    let act = '';
+    if(mode==='staff'){
+      if(a.status==='Scheduled') act = `<button class="btn sm ghost" onclick="setAppt('${a.id}','Checked-in')">Check in</button> <button class="btn sm ghost" onclick="openRecForm('appointment','${a.patientId}','${a.id}')">Reschedule</button> <button class="btn sm danger" onclick="setAppt('${a.id}','Cancelled')">Cancel</button>`;
+      else if(a.status==='Checked-in') act = `<button class="btn sm" onclick="setAppt('${a.id}','Completed')">Complete</button>`;
+    } else if(mode==='patient' && a.status==='Scheduled' && a.date>=today()) act = `<button class="btn sm danger" onclick="setAppt('${a.id}','Cancelled')">Cancel</button>`;
+    return `<tr><td class="nowrap">${esc(a.date)}</td><td>${esc(a.time)}</td>${showP?`<td>${can('patients')?`<a href="#/app/patient/${a.patientId}">${esc(pname(a.patientId))}</a>`:esc(pname(a.patientId))}</td>`:''}<td>${esc(a.doctor)}</td><td>${esc(a.dept)}</td><td>${esc(a.reason)}</td><td>${badge(a.status)}</td>${mode==='mini'?'':`<td class="nowrap">${act}</td>`}</tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function setAppt(id, s){
+  const a = DB.appointments.find(x=>x.id===id);
+  if(ME.role==='patient' && (a.patientId!==ME.patientId || s!=='Cancelled')) return toast('Access denied','err');
+  if(s==='Cancelled' && !confirm('Cancel this appointment?')) return;
+  a.status = s;
+  if(s==='Completed'){ const inv = addInvoice(a.patientId, 'Consultation – '+a.dept, 10000); toast('Visit completed. Invoice '+inv.id+' created.'); }
+  log(`Appointment ${id} (${a.patientId}) → ${s}`); save(); render();
+}
+function setAppF(f){ APPF = f; render(); }
+function pgAppointments(){
+  const t = today(), F = {today:a=>a.date===t, upcoming:a=>a.date>t, past:a=>a.date<t, all:()=>true};
+  const rows = DB.appointments.filter(F[APPF]);
+  return `<div class="card"><div class="ch"><div class="tabs" style="margin:0;border:0">${[['today','Today'],['upcoming','Upcoming'],['past','Past'],['all','All']].map(([k,l])=>`<a class="${APPF===k?'on':''}" onclick="setAppF('${k}')">${l} (${DB.appointments.filter(F[k]).length})</a>`).join('')}</div>
+    <div class="row"><input class="search" placeholder="Search…" oninput="filterRows(this,'#atable')"><button class="btn" onclick="openRecForm('appointment')">+ Schedule appointment</button></div></div>
+    ${apptTable(rows,'staff')}</div>
+  <p class="sm mut">Double-booking protection: a doctor cannot be booked twice for the same date and time.</p>`;
+}
+
+/* ============================================================
+   MEDICAL REPORTS
+   ============================================================ */
+function simpleTable(type, rows){
+  const m = T[type]; if(!rows.length) return '<p class="mut">None recorded.</p>';
+  return `<table><thead><tr>${m.cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${m.cols.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function reportHTML(pid, patientView){
+  const p = pat(pid), of = c => DB[c].filter(r=>r.patientId===pid).sort((a,b)=>String(b.date).localeCompare(a.date));
+  return `<div class="rep"><div style="display:flex;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px">
+    <div style="display:flex;gap:10px;align-items:center">${logoSVG(56)}<div><h1 style="color:#0f766e;margin:0;letter-spacing:.04em">MLALI HOSPITAL</h1><div>Mlali, Morogoro, Tanzania</div></div></div>
+    <div style="text-align:right"><b>MEDICAL REPORT</b><br>Generated ${new Date().toLocaleString()}<br>by ${esc(ME.name)}</div></div>
+  <table><tr><td><b>Patient</b><br>${esc(p.first+' '+p.last)}</td><td><b>Patient ID</b><br>${p.id}</td><td><b>Sex / Age</b><br>${esc(p.gender)}, ${age(p.dob)} yrs</td><td><b>Blood group</b><br>${esc(p.blood)}</td><td><b>Allergies</b><br>${esc(p.allergies)}</td></tr></table>
+  <h3>Medical history</h3>${simpleTable('history', of('history'))}
+  <h3>Diagnoses</h3>${simpleTable('diagnosis', of('diagnoses'))}
+  <h3>Treatment records</h3>${simpleTable('treatment', of('treatments'))}
+  <h3>Laboratory results</h3>${simpleTable('result', of('results').filter(r=>!patientView||r.status==='Ready'))}
+  <p style="margin-top:30px;font-size:12px;color:#64748b">Confidential medical document. Generated by the ${HOSPITAL} Computerized Medical Records Management System.</p>
+  ${patientView?'':'<p style="margin-top:40px">______________________________<br>Signature &amp; stamp</p>'}</div>`;
+}
+const PRINTCSS = `body{font-family:Arial,sans-serif;font-size:12px;color:#1e293b;padding:20px}table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}h3{color:#0f766e;margin:18px 0 6px}`;
+function printDoc(title, inner){
+  const w = window.open('', '_blank'); if(!w) return toast('Please allow pop-ups to print', 'err');
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><style>${PRINTCSS}</style></head><body>${inner}<script>onload=()=>print()<\/script></body></html>`); w.document.close();
+}
+function printReport(pid, patientView){ log('Generated medical report for '+pid); printDoc('Medical report '+pid, reportHTML(pid, patientView)); }
+function pgReports(pid){
+  const dc = {}; DB.diagnoses.forEach(d => dc[d.name] = (dc[d.name]||0)+1);
+  const top = Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,8), mx = Math.max(1, ...top.map(x=>x[1]));
+  const st = {}; DB.appointments.forEach(a => st[a.status] = (st[a.status]||0)+1);
+  const smx = Math.max(1, ...Object.values(st));
+  const gender = g => DB.patients.filter(p=>p.gender===g).length;
+  return `<div class="card"><h3>Patient medical report</h3><p class="mut">Generate a complete, printable report (history, diagnoses, treatments, lab results) for a patient.</p>
+    <form class="row" onsubmit="event.preventDefault();nav('#/app/reports/'+this.p.value)"><select name="p" required style="max-width:380px"><option value="">Select patient…</option>${DB.patients.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${p.id} — ${esc(p.first+' '+p.last)}</option>`).join('')}</select><button class="btn">Preview report</button>
+    ${pid&&pat(pid)?`<button type="button" class="btn ghost" onclick="printReport('${pid}')">🖨 Print / save as PDF</button>`:''}</form></div>
+  ${pid&&pat(pid)?`<div class="card" style="font-size:13px">${reportHTML(pid).replace(/<table>/g,'<table class="rt">')}</div>`:''}
+  <div class="grid2"><div class="card"><h3>Most common diagnoses</h3>${top.map(([n,c])=>`<div class="stat"><span class="sm">${esc(n)}</span><div class="bar"><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`).join('')||empty()}</div>
+  <div class="card"><h3>Appointments by status</h3>${Object.entries(st).map(([n,c])=>`<div class="stat"><span>${badge(n)}</span><div class="bar"><i style="width:${c/smx*100}%"></i></div><b>${c}</b></div>`).join('')}
+  <h3 style="margin-top:18px">Patient demographics</h3><div class="dl"><div><span>Female</span><b>${gender('Female')}</b></div><div><span>Male</span><b>${gender('Male')}</b></div><div><span>Under 18</span><b>${DB.patients.filter(p=>age(p.dob)<18).length}</b></div><div><span>60 and over</span><b>${DB.patients.filter(p=>age(p.dob)>=60).length}</b></div></div></div></div>`;
+}
+
+/* ============================================================
+   BED & ROOM BOOKING
+   ============================================================ */
+const bed = id => DB.beds.find(b=>b.id===id);
+function pgBeds(){
+  const wards = [...new Set(DB.beds.map(b=>b.ward))], cnt = s => DB.beds.filter(b=>b.status===s).length;
+  return `<div class="kpis">${kpi('Available',cnt('Available'))}${kpi('Occupied',cnt('Occupied'))}${kpi('Reserved',cnt('Reserved'))}${kpi('Cleaning',cnt('Cleaning'))}${kpi('Occupancy rate',Math.round(cnt('Occupied')/DB.beds.length*100)+'%')}</div>
+  <p class="mut sm">Click a bed to admit, reserve, confirm, discharge or change its status.</p>
+  ${wards.map(w=>{ const bs = DB.beds.filter(b=>b.ward===w); return `<div class="card"><div class="ch"><h3>${esc(w)}</h3><span class="mut">${money(bs[0].rate)} / night · ${bs.filter(b=>b.status==='Available').length} of ${bs.length} available</span></div>
+    <div class="beds">${bs.map(b=>`<button class="bed ${b.status.toLowerCase()}" onclick="bedAction('${b.id}')"><b>${b.id}</b><span>${b.status}</span>${b.patientId?`<small>${esc(pname(b.patientId))}<br>from ${b.from}</small>`:''}</button>`).join('')}</div></div>`; }).join('')}`;
+}
+function bedAction(id){
+  const b = bed(id), h = `<h2>Bed ${b.id}</h2><p class="mut">${esc(b.ward)} · ${money(b.rate)} per night · ${badge(b.status)}</p>`;
+  const close = `<button type="button" class="btn ghost" onclick="closeModal()">Close</button>`;
+  if(b.status==='Available') openModal(`${h}<form onsubmit="return assignBed(event,'${id}')"><div class="form">${field(['patientId','Patient','patient',1])}${field(['from','Admission / reservation date','date',1],today())}${field(['action','Action','select',1,['Admit now','Reserve']])}</div>
+    <div class="actions"><button type="button" class="btn ghost" onclick="setBed('${id}','Cleaning')">Mark for cleaning</button><button class="btn">Confirm</button></div></form>`);
+  else if(b.status==='Reserved') openModal(`${h}<p>Reserved for <b>${esc(pname(b.patientId))}</b> (${b.patientId}) from ${b.from}.</p><div class="actions">${close}<button class="btn danger" onclick="setBed('${id}','Available')">Cancel reservation</button><button class="btn" onclick="admitReserved('${id}')">Confirm admission</button></div>`);
+  else if(b.status==='Occupied'){ const n = Math.max(1, daysBetween(b.from, today()));
+    openModal(`${h}<p>Occupied by <b>${esc(pname(b.patientId))}</b> (${b.patientId}) since ${b.from}.</p><p>Stay so far: <b>${n} night(s)</b> · Estimated charge: <b>${money(n*b.rate)}</b></p><div class="actions">${close}<button class="btn" onclick="discharge('${id}')">Discharge &amp; bill</button></div>`); }
+  else openModal(`${h}<p>Bed is being cleaned.</p><div class="actions">${close}<button class="btn" onclick="setBed('${id}','Available')">Mark as available</button></div>`);
+}
+function inBed(pid){ return DB.beds.find(b=>b.patientId===pid && (b.status==='Occupied'||b.status==='Reserved')); }
+function assignBed(e, id){
+  e.preventDefault(); const d = formData(e.target), cur = inBed(d.patientId);
+  if(cur){ showErr(e.target, `${pname(d.patientId)} already has bed ${cur.id} (${cur.status.toLowerCase()}).`); return false; }
+  const admit = d.action==='Admit now';
+  if(!admit && d.from < today()){ showErr(e.target,'Reservation date cannot be in the past.'); return false; }
+  Object.assign(bed(id), {status: admit?'Occupied':'Reserved', patientId:d.patientId, from: admit?today():d.from});
+  log(`${admit?'Admitted':'Reserved bed for'} ${d.patientId} → ${id}`); save(); closeModal(); toast('Bed '+id+' updated'); render(); return false;
+}
+function admitReserved(id){ Object.assign(bed(id),{status:'Occupied',from:today()}); log('Admitted '+bed(id).patientId+' to reserved bed '+id); save(); closeModal(); render(); }
+function setBed(id, s){
+  const b = bed(id);
+  if(ME.role==='patient'){ if(b.patientId!==ME.patientId || s!=='Available') return toast('Access denied','err'); if(!confirm('Cancel your room reservation?')) return; }
+  log(`Bed ${id} → ${s}${b.patientId?' (was '+b.patientId+')':''}`); Object.assign(b,{status:s,patientId:null,from:null}); save(); closeModal(); render();
+}
+function discharge(id){
+  const b = bed(id), n = Math.max(1, daysBetween(b.from, today()));
+  const inv = addInvoice(b.patientId, `Inpatient stay – ${b.ward}, bed ${b.id} (${n} night${n>1?'s':''})`, n*b.rate);
+  log(`Discharged ${b.patientId} from ${id}; invoice ${inv.id}`); Object.assign(b,{status:'Cleaning',patientId:null,from:null}); save(); closeModal(); toast('Discharged. Invoice '+inv.id+' created.'); render();
+}
+function pgMyBeds(){
+  const pid = ME.patientId, mine = inBed(pid), wards = [...new Set(DB.beds.map(b=>b.ward))];
+  return `${mine?`<div class="card"><h3>Your booking</h3><p>${badge(mine.status)} <b>${esc(mine.ward)}</b>, bed ${mine.id} — from ${mine.from} · ${money(mine.rate)} per night</p>${mine.status==='Reserved'?`<button class="btn danger" onclick="setBed('${mine.id}','Available')">Cancel reservation</button>`:''}</div>`:''}
+  <div class="card"><h3>Available wards &amp; rooms</h3><p class="mut">Reserve a bed in advance (for example for a planned delivery or procedure). Reception will confirm on arrival.</p>
+  <div class="tw"><table><thead><tr><th>Ward / room</th><th>Rate per night</th><th>Available</th><th></th></tr></thead><tbody>
+  ${wards.map(w=>{ const bs = DB.beds.filter(b=>b.ward===w), av = bs.filter(b=>b.status==='Available').length;
+    return `<tr><td><b>${esc(w)}</b></td><td>${money(bs[0].rate)}</td><td>${av} of ${bs.length}</td><td><button class="btn sm" ${mine||!av?'disabled':''} onclick="reserveWard('${esc(w)}')">Reserve</button></td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+function reserveWard(w){
+  openModal(`<h2>Reserve: ${esc(w)}</h2><form onsubmit="return doReserve(event,'${esc(w)}')"><div class="form">${field(['from','Expected admission date','date',1],today())}${field(['notes','Notes for reception','textarea',0])}</div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Reserve</button></div></form>`);
+}
+function doReserve(e, w){
+  e.preventDefault(); const d = formData(e.target);
+  if(d.from < today()){ showErr(e.target,'Date cannot be in the past.'); return false; }
+  if(inBed(ME.patientId)){ showErr(e.target,'You already have a booking.'); return false; }
+  const b = DB.beds.find(x=>x.ward===w && x.status==='Available'); if(!b){ showErr(e.target,'No beds available in this ward.'); return false; }
+  Object.assign(b, {status:'Reserved', patientId:ME.patientId, from:d.from}); log(`Patient reserved ${b.id} (${w}) from ${d.from}`); save(); closeModal(); toast('Reserved bed '+b.id); render(); return false;
+}
+
+/* ============================================================
+   BILLING & ONLINE PAYMENT
+   ============================================================ */
+function addInvoice(pid, item, amount){ const inv = {id:'INV-'+(DB.seq.inv++), patientId:pid, date:today(), item, amount:+amount, status:'Unpaid', method:'', ref:''}; DB.payments.unshift(inv); save(); return inv; }
+function invoiceTable(rows, mode, hideP){
+  if(!rows.length) return empty('No invoices.');
+  rows = [...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const showP = mode==='staff' && !hideP;
+  return `<div class="tw"><table id="itable"><thead><tr><th>Invoice</th><th>Date</th>${showP?'<th>Patient</th>':''}<th>Service / item</th><th>Amount</th><th>Status</th><th>Method / Ref.</th><th></th></tr></thead><tbody>
+  ${rows.map(i=>`<tr><td><b>${i.id}</b></td><td class="nowrap">${i.date}</td>${showP?`<td><a href="#/app/patient/${i.patientId}">${esc(pname(i.patientId))}</a></td>`:''}<td>${esc(i.item)}</td><td class="nowrap"><b>${money(i.amount)}</b></td><td>${badge(i.status)}</td><td class="sm">${esc(i.method)}<br><span class="mut">${esc(i.ref)}</span></td>
+  <td class="nowrap">${i.status==='Paid'?`<button class="btn sm ghost" onclick="receipt('${i.id}')">Receipt</button>`:mode==='staff'?`<button class="btn sm" onclick="recordCash('${i.id}')">Record payment</button>`:`<button class="btn sm" onclick="payOnline('${i.id}')">Pay online</button>`}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function pgPayments(){
+  const sum = s => DB.payments.filter(p=>p.status===s).reduce((a,p)=>a+ +p.amount,0);
+  const onl = DB.payments.filter(p=>p.status==='Paid' && p.method && p.method!=='Cash').length;
+  return `<div class="kpis">${kpi('Collected',money(sum('Paid')))}${kpi('Outstanding',money(sum('Unpaid')))}${kpi('Invoices',DB.payments.length)}${kpi('Paid online',onl)}</div>
+  <div class="card"><div class="ch"><h3>Invoices</h3><div class="row"><input class="search" placeholder="Search…" oninput="filterRows(this,'#itable')"><button class="btn" onclick="openInvoiceForm()">+ New invoice</button></div></div>${invoiceTable(DB.payments,'staff')}</div>`;
+}
+function openInvoiceForm(pid){
+  openModal(`<h2>New invoice</h2><form onsubmit="return saveInvoice(event,'${pid||''}')"><div class="form">${pid?'':field(['patientId','Patient','patient',1])}
+  ${field(['item','Service / item','select',1,['Consultation','Laboratory test','Pharmacy / medication','Procedure','Inpatient stay','Ultrasound / X-ray','Other']])}${field(['desc','Description','text',0])}${field(['amount','Amount (TSh)','number',1])}</div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Create invoice</button></div></form>`);
+}
+function saveInvoice(e, pid){
+  e.preventDefault(); const d = formData(e.target); if(+d.amount <= 0){ showErr(e.target,'Amount must be greater than zero.'); return false; }
+  const inv = addInvoice(pid||d.patientId, d.item+(d.desc?' – '+d.desc:''), d.amount); log(`Created invoice ${inv.id} (${money(inv.amount)}) for ${inv.patientId}`);
+  closeModal(); toast('Invoice '+inv.id+' created'); render(); return false;
+}
+function recordCash(id){
+  const i = DB.payments.find(x=>x.id===id); if(!confirm(`Record cash payment of ${money(i.amount)} for ${i.id}?`)) return;
+  Object.assign(i, {status:'Paid', method:'Cash', ref:'CASH-'+i.id.split('-')[1], paidOn:today()}); log('Recorded cash payment for '+id); save(); render(); receipt(id);
+}
+function pgMyBills(){
+  const rows = DB.payments.filter(p=>p.patientId===ME.patientId), due = rows.filter(p=>p.status==='Unpaid').reduce((a,p)=>a+ +p.amount,0);
+  return `<div class="kpis">${kpi('Amount due',money(due))}${kpi('Unpaid invoices',rows.filter(p=>p.status==='Unpaid').length)}${kpi('Paid invoices',rows.filter(p=>p.status==='Paid').length)}</div>
+  <div class="card"><h3>My bills</h3>${invoiceTable(rows,'patient')}</div>`;
+}
+function payOnline(id){
+  const i = DB.payments.find(x=>x.id===id);
+  if(ME.role==='patient' && i.patientId!==ME.patientId) return toast('Access denied','err');
+  openModal(`<h2>Pay invoice ${i.id}</h2><p>${esc(i.item)}<br>Amount: <b style="font-size:18px">${money(i.amount)}</b></p>
+  <div class="alert a">Prototype simulation — no real transaction takes place and no payment details are stored.</div>
+  <form onsubmit="return doPay(event,'${id}')"><div class="methods">${['M-Pesa','Tigo Pesa','Airtel Money','Card'].map((m,k)=>`<label><input type="radio" name="method" value="${m}" ${k?'':'checked'} onchange="payFields(this.value)">${m==='Card'?'Visa / Mastercard':m}</label>`).join('')}</div>
+  <div id="payf" class="form" style="margin-top:12px"></div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Pay ${money(i.amount)}</button></div></form>`);
+  payFields('M-Pesa');
+}
+function payFields(m){
+  $('#payf').innerHTML = m==='Card'
+    ? `<label class="full">Card number<input name="card" inputmode="numeric" required pattern="[0-9 ]{13,19}" placeholder="4111 1111 1111 1111"></label><label>Expiry (MM/YY)<input name="exp" required pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="12/28"></label><label>CVV<input name="cvv" required pattern="[0-9]{3,4}" placeholder="123"></label>`
+    : `<label class="full">${m} phone number<input name="phone" required pattern="0[67][0-9 ]{8,10}" placeholder="07XX XXX XXX" value="${esc(myP()?myP().phone:'')}"></label><p class="sm mut full" style="grid-column:1/-1">You will receive a prompt on your phone to enter your PIN (simulated).</p>`;
+}
+function doPay(e, id){
+  e.preventDefault(); const d = formData(e.target), i = DB.payments.find(x=>x.id===id);
+  const masked = d.method==='Card' ? '•••• '+d.card.replace(/\s/g,'').slice(-4) : d.phone.replace(/\s/g,'').replace(/^(\d{4})\d+(\d{2})$/,'$1••••$2');
+  $('#modal-content').innerHTML = `<h2>Processing payment…</h2><div class="spin"></div><p style="text-align:center" class="mut">${d.method==='Card'?'Contacting card issuer':'Waiting for confirmation on '+esc(masked)}</p>`;
+  setTimeout(() => {
+    Object.assign(i, {status:'Paid', method:d.method+' ('+masked+')', ref:'TXN'+Math.random().toString(36).slice(2,9).toUpperCase(), paidOn:today()});
+    log(`Online payment ${i.ref} for ${id} via ${d.method}`); save(); render(); receipt(id, true);
+  }, 1600);
+  return false;
+}
+function receiptHTML(i){
+  return `<div style="max-width:420px"><div style="display:flex;gap:8px;align-items:center">${logoSVG(40)}<h2 style="color:#0f766e;margin:0;letter-spacing:.04em">MLALI HOSPITAL</h2></div><div>Official payment receipt</div><hr>
+  <table><tr><th>Receipt ref.</th><td>${esc(i.ref)}</td></tr><tr><th>Invoice</th><td>${i.id}</td></tr><tr><th>Patient</th><td>${esc(pname(i.patientId))} (${i.patientId})</td></tr>
+  <tr><th>Service</th><td>${esc(i.item)}</td></tr><tr><th>Amount</th><td><b>${money(i.amount)}</b></td></tr><tr><th>Method</th><td>${esc(i.method)}</td></tr><tr><th>Date paid</th><td>${esc(i.paidOn||i.date)}</td></tr></table></div>`;
+}
+function receipt(id, fresh){
+  const i = DB.payments.find(x=>x.id===id);
+  openModal(`${fresh?'<div class="alert i">✅ Payment successful!</div>':''}<style>.modal-box table th{width:120px}</style>${receiptHTML(i)}
+  <div class="actions"><button class="btn ghost" onclick="printDoc('Receipt ${i.id}', receiptHTML(DB.payments.find(x=>x.id==='${id}')))">🖨 Print</button><button class="btn" onclick="closeModal()">Done</button></div>`);
+}
+
+/* ============================================================
+   PATIENT PORTAL
+   ============================================================ */
+function pgMyHealth(){
+  const p = myP(); if(!p) return empty('No patient record is linked to this account.');
+  const of = c => DB[c].filter(r=>r.patientId===p.id);
+  const up = of('appointments').filter(a=>a.date>=today() && a.status==='Scheduled');
+  const due = of('payments').filter(x=>x.status==='Unpaid');
+  return `${patientHeader(p, `<button class="btn ghost" onclick="printReport('${p.id}',true)">🖨 Download my report</button>`)}
+  <div class="kpis">${kpi('Upcoming appointments',up.length)}${kpi('Results ready',of('results').filter(r=>r.status==='Ready').length)}${kpi('Unpaid bills',due.length)}</div>
+  ${due.length?`<div class="alert a">You have ${due.length} unpaid bill(s). <a href="#/app/mybills">Pay online →</a></div>`:''}
+  <div class="card"><h3>Medical history</h3>${recTable('history',of('history'),false,true)}</div>
+  <div class="card"><h3>Diagnoses</h3>${recTable('diagnosis',of('diagnoses'),false,true)}</div>
+  <div class="card"><h3>Treatments &amp; prescriptions</h3>${recTable('treatment',of('treatments'),false,true)}</div>`;
+}
+function pgMyAppts(){
+  const rows = DB.appointments.filter(a=>a.patientId===ME.patientId);
+  return `<div class="card"><div class="ch"><h3>My appointments</h3><button class="btn" onclick="openRecForm('appointment','${ME.patientId}')">+ Book appointment</button></div>${apptTable(rows,'patient')}</div>`;
+}
+function pgMyResults(){
+  const all = DB.results.filter(r=>r.patientId===ME.patientId), pend = all.filter(r=>r.status==='Pending').length;
+  return `${pend?`<div class="alert a">${pend} test result(s) are still being processed by the laboratory.</div>`:''}<div class="card"><h3>My laboratory results</h3>${recTable('result',all.filter(r=>r.status==='Ready'),false,true)}</div>`;
+}
+
+/* ============================================================
+   ADMIN: NEWS & EVENTS, INBOX, USERS, AUDIT, SYSTEM INFO
+   ============================================================ */
+function pgNews(){
+  return `<div class="card"><div class="ch"><h3>News &amp; events (${DB.news.length})</h3><button class="btn" onclick="newsForm()">+ Add news / event</button></div>
+  <div class="tw"><table><thead><tr><th>Type</th><th>Date</th><th>Title</th><th>Location</th><th></th></tr></thead><tbody>
+  ${[...DB.news].sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<tr><td>${badge(n.type)}</td><td>${n.date}</td><td><b>${esc(n.title)}</b><div class="sm mut">${esc(n.body)}</div></td><td>${esc(n.location)}</td>
+  <td class="nowrap"><button class="btn sm ghost" onclick="newsForm('${n.id}')">Edit</button> <button class="btn sm danger" onclick="delNews('${n.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div></div>
+  <p class="sm mut">Items appear immediately on the public <a href="#/news">News &amp; Events</a> page.</p>`;
+}
+function newsForm(id){
+  const n = id ? DB.news.find(x=>x.id===id) : {};
+  openModal(`<h2>${id?'Edit':'New'} news / event</h2><form onsubmit="return saveNews(event,'${id||''}')"><div class="form">${field(['type','Type','select',1,['News','Event']],n.type)}${field(['date','Date','date',1],n.date||today())}
+  <label class="full">Title <span class="req">*</span><input name="title" required value="${esc(n.title)}"></label>${field(['location','Location / time (events)','text',0],n.location)}${field(['body','Details','textarea',1],n.body)}</div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Publish</button></div></form>`);
+}
+function saveNews(e, id){
+  e.preventDefault(); const d = formData(e.target);
+  if(id) Object.assign(DB.news.find(x=>x.id===id), d); else DB.news.push({id:uid('N'), ...d});
+  log((id?'Updated':'Published')+' '+d.type.toLowerCase()+': '+d.title); closeModal(); render(); return false;
+}
+function delNews(id){ if(!confirm('Delete this item?')) return; DB.news = DB.news.filter(x=>x.id!==id); log('Deleted news item '+id); render(); }
+function pgInbox(){
+  const total = DB.donations.reduce((s,x)=>s+ +x.amount,0);
+  return `<div class="grid2"><div class="card"><h3>Contact messages (${DB.messages.filter(m=>!m.read).length} unread)</h3>
+  ${DB.messages.map(m=>`<div class="news-item" style="${m.read?'opacity:.6':''}"><div class="sm mut">${m.date} · ${esc(m.name)} · ${esc(m.email)} ${esc(m.phone||'')}</div><b>${esc(m.subject)}</b><div>${esc(m.msg)}</div>
+  <div class="row" style="margin-top:6px">${m.read?'':`<button class="btn sm ghost" onclick="markRead('${m.id}')">Mark as read</button>`}<button class="btn sm danger" onclick="delMsg('${m.id}')">Delete</button></div></div>`).join('')||empty('No messages.')}</div>
+  <div class="card"><h3>Donations — total ${money(total)}</h3><div class="tw"><table><thead><tr><th>Date</th><th>Donor</th><th>Amount</th><th>Method</th><th>Message</th></tr></thead><tbody>
+  ${DB.donations.map(g=>`<tr><td class="nowrap">${g.date}</td><td>${esc(g.name)}</td><td class="nowrap"><b>${money(g.amount)}</b></td><td>${esc(g.method)}</td><td class="sm">${esc(g.msg)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+function markRead(id){ DB.messages.find(m=>m.id===id).read = true; save(); render(); }
+function delMsg(id){ if(!confirm('Delete message?')) return; DB.messages = DB.messages.filter(m=>m.id!==id); log('Deleted contact message'); render(); }
+function pgUsers(){
+  const mods = Object.keys(PERMS).filter(k=>!k.startsWith('my')), roles = Object.keys(ROLES);
+  return `<div class="card"><div class="ch"><h3>User accounts (${DB.users.length})</h3><div class="row"><input class="search" placeholder="Search…" oninput="filterRows(this,'#utable')"><button class="btn" onclick="userForm()">+ Add user</button></div></div>
+  <div class="tw"><table id="utable"><thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>Linked patient</th><th>Status</th><th></th></tr></thead><tbody>
+  ${DB.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td>${ROLES[u.role]}</td><td>${u.patientId||'—'}</td><td>${badge(u.active?'Active user':'Disabled')}</td>
+  <td class="nowrap">${u.id===ME.id?'<span class="mut sm">You</span>':`<button class="btn sm ghost" onclick="toggleUser('${u.id}')">${u.active?'Disable':'Enable'}</button> <button class="btn sm ghost" onclick="resetPw('${u.id}')">Reset password</button> <button class="btn sm danger" onclick="delUser('${u.id}')">Delete</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>🛡 Admin area security</h3><p class="mut sm">Administrators sign in only through the separate <b>Admin area</b> (🛡 Admin in the website menu) using username, password <b>and</b> an access code. The admin area locks for 60 seconds after 3 failed attempts.</p>
+  <form class="row" onsubmit="return changeAdminCode(event)" style="align-items:flex-end">
+    <label style="font-weight:600;font-size:13px">Current code<input name="old" type="password" required pattern="[0-9]{4,8}" style="width:140px;display:block;margin-top:4px"></label>
+    <label style="font-weight:600;font-size:13px">New code<input name="new1" type="password" required pattern="[0-9]{4,8}" title="4–8 digits" style="width:140px;display:block;margin-top:4px"></label>
+    <label style="font-weight:600;font-size:13px">Confirm new code<input name="new2" type="password" required pattern="[0-9]{4,8}" style="width:140px;display:block;margin-top:4px"></label>
+    <button class="btn">Change access code</button></form></div>
+  <div class="card"><h3>Role-based access control matrix</h3><p class="mut sm">Defines which roles may open each module. Enforced on every page load and every save action; denied attempts are written to the audit log.</p>
+  <div class="tw"><table class="matrix"><thead><tr><th>Module</th>${roles.map(r=>`<th>${ROLES[r]}</th>`).join('')}</tr></thead><tbody>
+  ${mods.map(m=>`<tr><td>${esc(TITLES[m]||m.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))}</td>${roles.map(r=>`<td>${PERMS[m].includes(r)?'<span class="yes">✓</span>':'<span class="no">—</span>'}</td>`).join('')}</tr>`).join('')}
+  <tr><td>Patient portal (own records, booking, payment)</td>${roles.map(r=>`<td>${r==='patient'?'<span class="yes">✓</span>':'<span class="no">—</span>'}</td>`).join('')}</tr></tbody></table></div></div>`;
+}
+function userForm(){
+  openModal(`<h2>Add user</h2><form onsubmit="return saveUser(event)"><div class="form">
+  <label>Username <span class="req">*</span><input name="username" required minlength="3"></label><label>Full name <span class="req">*</span><input name="name" required></label>
+  ${field(['role','Role','select',1,Object.values(ROLES)])}<label>Temporary password <span class="req">*</span><input name="password" type="password" required minlength="6"></label>
+  <label class="full">Linked patient (patients only)<select name="patientId"><option value="">—</option>${DB.patients.map(p=>`<option value="${p.id}">${p.id} — ${esc(p.first+' '+p.last)}</option>`).join('')}</select></label></div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Create user</button></div></form>`);
+}
+async function saveUser(e){
+  e.preventDefault(); const d = formData(e.target), role = Object.keys(ROLES).find(k=>ROLES[k]===d.role);
+  if(DB.users.some(u=>u.username.toLowerCase()===d.username.toLowerCase())){ showErr(e.target,'Username already exists.'); return false; }
+  if(role==='patient' && !d.patientId){ showErr(e.target,'Select the patient record to link to this account.'); return false; }
+  DB.users.push({id:uid('U'), username:d.username, name:d.name, role, patientId: role==='patient'?d.patientId:null, active:true, pass: await hash(d.password)});
+  log(`Created ${ROLES[role]} account "${d.username}"`); closeModal(); toast('User created'); render(); return false;
+}
+function toggleUser(id){ const u = DB.users.find(x=>x.id===id); u.active = !u.active; log(`${u.active?'Enabled':'Disabled'} account "${u.username}"`); render(); }
+async function resetPw(id){ const u = DB.users.find(x=>x.id===id), p = prompt('New password for '+u.username+' (min 6 characters):'); if(!p) return; if(p.length<6) return toast('Password too short','err'); u.pass = await hash(p); log('Reset password for "'+u.username+'"'); toast('Password reset'); }
+function delUser(id){ const u = DB.users.find(x=>x.id===id); if(!confirm('Delete account '+u.username+'?')) return; DB.users = DB.users.filter(x=>x.id!==id); log('Deleted account "'+u.username+'"'); render(); }
+function pgAudit(){
+  return `<div class="card"><div class="ch"><h3>Audit trail (last ${DB.audit.length} events)</h3><input class="search" placeholder="Filter…" oninput="filterRows(this,'#aud')"></div>
+  <div class="tw"><table id="aud"><thead><tr><th>Date &amp; time</th><th>User</th><th>Action</th></tr></thead><tbody>
+  ${DB.audit.map(a=>`<tr><td class="nowrap">${new Date(a.t).toLocaleString()}</td><td>${esc(a.u)}</td><td style="${/DENIED|Failed/.test(a.a)?'color:var(--red)':''}">${esc(a.a)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function pgAbout(){
+  const nfr = [
+    ['Security','Role-based access control (5 roles); SHA-256 password hashing; automatic sign-out after '+TIMEOUT_MIN+' minutes of inactivity; account lock-out for 30 s after 5 failed sign-ins; full audit trail of every create/update/delete and denied access; all output HTML-escaped (XSS protection); card/phone numbers are never stored, only masked.'],
+    ['Performance','Single-page application — pages render instantly in the browser; instant search/filter on every list.'],
+    ['Usability','Consistent layout; menus tailored to each role; colour-coded status badges; allergy alerts on patient records; clear validation messages; one-click printable reports and receipts.'],
+    ['Compatibility','Standard HTML5, CSS and JavaScript — runs in Chrome, Edge, Firefox and Safari on desktop, tablet and mobile (responsive layout).'],
+    ['Reliability','Validation rules: no doctor double-booking, no patient in two beds, no future dates of birth, duplicate-patient detection; confirmation before deletion; data persisted automatically.'],
+    ['Maintainability','Configuration-driven design: record types, forms, tables and the permission matrix are each defined in one place, so new modules or fields need minimal code changes.'],
+    ['Scalability','Data model maps directly to relational tables; in production the browser storage is replaced by a server API and database (e.g. PHP/Laravel or Node.js with MySQL/PostgreSQL), and wards, departments and roles can grow without redesign.']];
+  const ents = [['Patient','id, names, gender, dob, contacts, blood group, allergies, insurance, next of kin'],['User','id, username, password hash, role, linked patient, active'],['MedicalHistory','id, patientId, date, category, condition, notes'],
+    ['Diagnosis','id, patientId, date, ICD-10 code, name, severity, status, doctor'],['Treatment','id, patientId, date, type, medication, dosage, duration, doctor'],['LabResult','id, patientId, date, test, value, range, flag, status'],
+    ['Appointment','id, patientId, doctor, department, date, time, reason, status'],['Bed','id, ward, rate, status, patientId, from'],['Invoice / Payment','id, patientId, item, amount, status, method, reference'],
+    ['NewsEvent','id, type, title, date, location, body'],['ContactMessage','id, name, email, subject, message, read'],['Donation','id, donor, amount, method, message'],['AuditLog','time, user, action']];
+  return `<div class="card"><h3>About this prototype</h3><p><b>Title:</b> Analysis and Design of a Computerized Medical Records Management System for a Selected Dispensary (${HOSPITAL}).</p>
+  <p><b>Functional requirements implemented:</b> patient registration · patient records management · medical history · diagnosis management · treatment records · medical reports · access control · appointment scheduling · patient results · online payment · news &amp; events · contact · donations · bed/room booking.</p></div>
+  <div class="card"><h3>Non-functional requirements</h3><div class="tw"><table><thead><tr><th style="width:150px">Requirement</th><th>How the prototype addresses it</th></tr></thead><tbody>${nfr.map(n=>`<tr><td><b>${n[0]}</b></td><td>${n[1]}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Data model (entities)</h3><div class="tw"><table><thead><tr><th style="width:170px">Entity</th><th>Attributes</th></tr></thead><tbody>${ents.map(n=>`<tr><td><b>${n[0]}</b></td><td>${n[1]}</td></tr>`).join('')}</tbody></table></div></div>
+  ${ME.role==='admin'?`<div class="card"><h3>Demo data</h3><p class="mut">Restore the original sample data (all changes in this browser will be lost).</p><button class="btn danger" onclick="resetDemo()">Reset demo data</button></div>`:''}`;
+}
+async function resetDemo(){ if(!confirm('Reset ALL data to the original demo data?')) return; DB = await seed(); save(); ME = DB.users.find(u=>u.username==='admin'); sessionStorage.setItem(SK, ME.id); toast('Demo data restored'); render(); }
+
+/* ============================================================
+   SESSION TIMEOUT & BOOT
+   ============================================================ */
+['click','keydown','mousemove','touchstart'].forEach(ev => document.addEventListener(ev, () => lastActivity = Date.now(), {passive:true}));
+setInterval(() => { if(ME && Date.now() - lastActivity > TIMEOUT_MIN*60000) logout('Session expired after '+TIMEOUT_MIN+' minutes of inactivity'); }, 20000);
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+(async function boot(){
+  try { DB = JSON.parse(localStorage.getItem(KEY)); } catch(e){ DB = null; }
+  if(!DB || !DB.users){ DB = await seed(); save(); }
+  if(!DB.adminCode){ DB.adminCode = await hash('code:2468'); save(); }
+  const fav = document.createElement('link'); fav.rel = 'icon'; fav.href = 'data:image/svg+xml,' + encodeURIComponent(logoSVG(64).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(fav);
+  const sid = sessionStorage.getItem(SK); ME = DB.users.find(u=>u.id===sid && u.active) || null;
+  render();
+})();
+</script>
+</body>
+</html>
